@@ -1,0 +1,94 @@
+service: smartrecon-core
+
+frameworkVersion: '3'
+
+provider:
+  name: aws
+  runtime: nodejs18.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  memorySize: 1024
+  timeout: 15
+  environment:
+    DATABASE_URL: ${ssm:/smartrecon/${self:provider.stage}/database-url}
+    JWT_SECRET: ${ssm:/smartrecon/${self:provider.stage}/jwt-secret}
+    ANTHROPIC_API_KEY: ${ssm:/smartrecon/${self:provider.stage}/anthropic-key}
+    STRIPE_SECRET_KEY: ${ssm:/smartrecon/${self:provider.stage}/stripe-secret}
+    KMS_KEY_ARN: !GetAtt EncryptionKey.Arn
+    ALERT_FROM_ADDRESS: ${env:ALERT_FROM_ADDRESS, 'alerts@smartrecon.local'}
+    DASHBOARD_URL: ${env:DASHBOARD_URL, 'https://app.smartrecon.local'}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - kms:Encrypt
+            - kms:Decrypt
+            - kms:GenerateDataKey
+          Resource: !GetAtt EncryptionKey.Arn
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+            - s3:ListBucket
+          Resource:
+            - !GetAtt Bai2IngestionBucket.Arn
+            - !Join ['', [!GetAtt Bai2IngestionBucket.Arn, '/*']]
+        - Effect: Allow
+          Action:
+            - ses:SendEmail
+          Resource: '*'
+
+functions:
+  apiGateway:
+    handler: src/lambda.handler
+    events:
+      - httpApi:
+          path: '/{proxy+}'
+          method: '*'
+
+  bai2S3Ingestor:
+    handler: src/s3IngestWorker.handler
+    events:
+      - s3:
+          bucket: !Ref Bai2IngestionBucket
+          event: s3:ObjectCreated:*
+          rules:
+            - suffix: .bai
+            - suffix: .txt
+
+  dailyReconciliationRunner:
+    handler: src/dailyRunner.handler
+    timeout: 900
+    events:
+      - schedule:
+          rate: cron(0 6 * * ? *)
+          enabled: true
+          description: Runs 3-way reconciliation every day at 06:00 UTC for every active tenant/account.
+
+resources:
+  Resources:
+    EncryptionKey:
+      Type: AWS::KMS::Key
+      Properties:
+        Description: KMS Key for SmartRecon SaaS Data Isolation
+        Enabled: true
+        EnableKeyRotation: true
+        KeyPolicy:
+          Version: '2012-10-17'
+          Statement:
+            - Sid: Enable IAM User Permissions
+              Effect: Allow
+              Principal:
+                AWS: !Join ['', ['arn:aws:iam::', !Ref 'AWS::AccountId', ':root']]
+              Action: kms:*
+              Resource: '*'
+
+    Bai2IngestionBucket:
+      Type: AWS::S3::Bucket
+      Properties:
+        BucketName: !Sub 'smartrecon-bai2-ingest-${self:provider.stage}-${AWS::AccountId}'
+        BucketEncryption:
+          ServerSideEncryptionConfiguration:
+            - ServerSideEncryptionByDefault:
+                SSEAlgorithm: aws:kms
+                KMSMasterKeyId: !Ref EncryptionKey

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SmartRecon — UI mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #0f1015;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, sans-serif;
+    padding: 40px 24px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .sub { color: #94a3b8; margin: 0 0 40px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card {
+    background: #1a1c25;
+    border: 1px solid #2a2d3a;
+    border-radius: 14px;
+    padding: 24px;
+    transition: transform .15s, border-color .15s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+  .card:hover { transform: translateY(-2px); border-color: #6366f1; }
+  .card .num { font-size: 12px; color: #6366f1; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+  .card h2 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+  .card .desc { color: #94a3b8; font-size: 13px; margin: 0 0 14px; line-height: 1.5; }
+  .card .tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; margin-right: 6px; }
+  .tag.warm { background: rgba(16,185,129,0.15); color: #34d399; }
+  .tag.pro { background: rgba(99,102,241,0.15); color: #818cf8; }
+  .tag.dark { background: rgba(236,72,153,0.15); color: #f472b6; }
+  .tag.mini { background: rgba(255,255,255,0.06); color: #cbd5e1; }
+  .tag.bold { background: rgba(251,113,133,0.15); color: #fb7185; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>SmartRecon — 5 UI styles</h1>
+    <p class="sub">Click each card to open the mockup. Same content, different visual style. Pick the one you like best.</p>
+
+    <div class="grid">
+      <a class="card" href="mockup-1-ramp.html">
+        <div class="num">Option 1</div>
+        <h2>Ramp / Mercury</h2>
+        <p class="desc">Warm cream background, emerald green + coral accents, big rounded cards. Modern fintech vibe.</p>
+        <span class="tag warm">Warm</span>
+        <span class="tag mini">Friendly-professional</span>
+      </a>
+
+      <a class="card" href="mockup-2-stripe.html">
+        <div class="num">Option 2</div>
+        <h2>Stripe Dashboard</h2>
+        <p class="desc">Clean white, purple accents, small typography, data-dense. Very professional and enterprise.</p>
+        <span class="tag pro">Purple</span>
+        <span class="tag mini">Enterprise</span>
+      </a>
+
+      <a class="card" href="mockup-3-linear.html">
+        <div class="num">Option 3</div>
+        <h2>Linear (dark)</h2>
+        <p class="desc">Near-black background, sharp corners, subtle pink/violet glow. Fast, futuristic, AI-startup vibe.</p>
+        <span class="tag dark">Dark</span>
+        <span class="tag mini">Tech-modern</span>
+      </a>
+
+      <a class="card" href="mockup-4-notion.html">
+        <div class="num">Option 4</div>
+        <h2>Notion / Minimal</h2>
+        <p class="desc">Pure white, black text, almost no colors. Ultra-clean, premium-simple, distraction-free.</p>
+        <span class="tag mini">Minimal</span>
+        <span class="tag mini">Black &amp; white</span>
+      </a>
+
+      <a class="card" href="mockup-5-bold.html">
+        <div class="num">Option 5</div>
+        <h2>Bold Fintech</h2>
+        <p class="desc">Big gradient hero, huge numbers, colorful chips, Cash App / Revolut style. Consumer-friendly, fun.</p>
+        <span class="tag bold">Colorful</span>
+        <span class="tag mini">Consumer</span>
+      </a>
+
+      <a class="card" href="mockup-6-wizard.html">
+        <div class="num">Option 6</div>
+        <h2>4-Step Wizard</h2>
+        <p class="desc">Guided flow with a progress stepper. Green checkmarks, one screen at a time. Best for first-time users.</p>
+        <span class="tag warm">Guided</span>
+        <span class="tag mini">Interactive &middot; click Next</span>
+      </a>
+
+      <div class="card" style="cursor:default;background:transparent;border:1px dashed #2a2d3a;grid-column:span 2;">
+        <div class="num" style="color:#94a3b8;">After you pick</div>
+        <h2>Tell me the number</h2>
+        <p class="desc">Reply "go with option 6" (or whichever number). I'll rebuild the real React app in that style.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SmartRecon — Bold Fintech style</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #0a0a0f;
+    color: #f5f5f7;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .back { position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 100px; text-decoration: none; color: white; font-size: 12px; font-weight: 500; backdrop-filter: blur(10px); }
+  .back:hover { background: rgba(255,255,255,0.15); }
+  .app { max-width: 1200px; margin: 0 auto; padding: 32px 24px 60px; }
+
+  .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .brand-row { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #ff6b6b 0%, #f97316 50%, #eab308 100%); display: flex; align-items: center; justify-content: center; color: white; font-weight: 800; font-size: 18px; box-shadow: 0 10px 30px rgba(249,115,22,0.3); }
+  .app-header h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+  .token-bar { display: flex; gap: 10px; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 6px 8px 6px 16px; border-radius: 100px; backdrop-filter: blur(10px); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 12px rgba(16,185,129,0.6); }
+  .badge { background: linear-gradient(135deg, #f97316, #eab308); color: black; padding: 3px 10px; border-radius: 100px; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; }
+  .ghost { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); padding: 6px 14px; border-radius: 100px; cursor: pointer; font-size: 12px; font-weight: 500; font-family: inherit; }
+
+  .mega-hero {
+    background: linear-gradient(135deg, #ff6b6b 0%, #f97316 40%, #eab308 100%);
+    border-radius: 32px;
+    padding: 40px 44px;
+    color: #0a0a0f;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(249,115,22,0.25);
+  }
+  .mega-hero::before { content: ''; position: absolute; right: -40px; top: -40px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .mega-hero::after { content: ''; position: absolute; right: 40px; bottom: -40px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .hero-label { font-size: 12px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.7; margin-bottom: 12px; position: relative; z-index: 1; }
+  .hero-value { font-size: 72px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; position: relative; z-index: 1; }
+  .hero-sub { font-size: 16px; font-weight: 500; margin-top: 12px; opacity: 0.75; position: relative; z-index: 1; }
+  .hero-btn { display: inline-block; margin-top: 20px; background: #0a0a0f; color: white; padding: 12px 22px; border-radius: 100px; text-decoration: none; font-size: 14px; font-weight: 600; position: relative; z-index: 1; }
+
+  .grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr 1fr; margin-bottom: 24px; }
+  .chip { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 22px; }
+  .chip-label { font-size: 11px; color: rgba(255,255,255,0.5); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .chip-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .chip-delta { font-size: 12px; margin-top: 6px; }
+  .chip.good .chip-value { color: #10b981; }
+  .chip.warn .chip-value { color: #f97316; }
+  .chip.neutral .chip-value { color: white; }
+
+  .split { display: grid; grid-template-columns: 5fr 4fr; gap: 20px; }
+  .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; padding: 28px; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .card p.hint { margin: 0 0 20px; color: rgba(255,255,255,0.5); font-size: 13px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field span { font-size: 12px; color: rgba(255,255,255,0.6); font-weight: 600; }
+  .field input, .field select { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.08); color: white; padding: 12px 16px; border-radius: 12px; font-size: 15px; font-family: inherit; font-weight: 500; }
+  .field input:focus, .field select:focus { outline: none; border-color: #f97316; box-shadow: 0 0 0 4px rgba(249,115,22,0.15); }
+
+  .calc { background: rgba(0,0,0,0.3); border-radius: 16px; padding: 18px 22px; }
+  .calc-row { display: flex; justify-content: space-between; padding: 8px 0; color: rgba(255,255,255,0.6); font-variant-numeric: tabular-nums; font-weight: 500; }
+  .calc-row.total { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 6px; padding-top: 12px; color: white; font-weight: 700; font-size: 15px; }
+  .calc-row.bad { color: #f97316; font-weight: 800; font-size: 18px; }
+
+  .primary { background: linear-gradient(135deg, #f97316 0%, #eab308 100%); color: black; border: none; padding: 14px 24px; border-radius: 100px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; width: 100%; margin-top: 18px; box-shadow: 0 8px 24px rgba(249,115,22,0.3); }
+  .primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(249,115,22,0.4); }
+
+  .recent { width: 100%; border-collapse: separate; border-spacing: 0 8px; font-size: 14px; }
+  .recent th { text-align: left; padding: 4px 16px; color: rgba(255,255,255,0.4); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .recent td { padding: 14px 16px; background: rgba(255,255,255,0.03); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .recent tr td:first-child { border-left: 1px solid rgba(255,255,255,0.05); border-radius: 12px 0 0 12px; }
+  .recent tr td:last-child { border-right: 1px solid rgba(255,255,255,0.05); border-radius: 0 12px 12px 0; }
+  .pill { display: inline-flex; padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+  .pill.good { background: rgba(16,185,129,0.15); color: #10b981; }
+  .pill.bad { background: rgba(249,115,22,0.15); color: #f97316; }
+  .pill.warn { background: rgba(234,179,8,0.15); color: #eab308; }
+
+  .section-gap { margin-top: 24px; }
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">&larr; All mockups</a>
+  <div class="app">
+
+    <div class="app-header">
+      <div class="brand-row">
+        <div class="brand-icon">SR</div>
+        <h1>SmartRecon</h1>
+      </div>
+      <div class="token-bar">
+        <span class="badge">DEMO</span>
+        <span class="dot"></span>
+        <span style="font-size:12px;">demo@smartrecon.dev</span>
+        <button class="ghost">Sign out</button>
+      </div>
+    </div>
+
+    <div class="mega-hero">
+      <div class="hero-label">You are missing</div>
+      <div class="hero-value">$12,500</div>
+      <div class="hero-sub">1 of 3 accounts is off balance. 44 days to reimburse.</div>
+      <a class="hero-btn" href="#">Investigate now &rarr;</a>
+    </div>
+
+    <div class="grid">
+      <div class="chip good">
+        <div class="chip-label">Accounts balanced</div>
+        <div class="chip-value">2 of 3</div>
+        <div class="chip-delta" style="color:#10b981;">All good on TX + FL accounts</div>
+      </div>
+      <div class="chip warn">
+        <div class="chip-label">Total variance today</div>
+        <div class="chip-value">$12,500</div>
+        <div class="chip-delta" style="color:#f97316;">Detected 6 hours ago</div>
+      </div>
+      <div class="chip neutral">
+        <div class="chip-label">Reimbursement window</div>
+        <div class="chip-value">44 days</div>
+        <div class="chip-delta" style="color:rgba(255,255,255,0.4);">Per Texas TDI Rule P-27</div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <h3>Run reconciliation</h3>
+        <p class="hint">Enter today's balances. Math updates as you type.</p>
+        <div class="field"><span>Jurisdiction</span><select><option>Texas &mdash; TDI Rule P-27</option></select></div>
+        <div class="field"><span>Trial balance</span><input value="1,425,800.50" /></div>
+        <div class="field"><span>Book balance</span><input value="1,425,800.50" /></div>
+        <div class="field"><span>Bank statement</span><input value="1,438,300.50" /></div>
+        <div class="field"><span>Outstanding checks</span><input value="25,000.00" /></div>
+        <button class="primary">Execute reconciliation</button>
+      </div>
+
+      <div class="card">
+        <h3>Live math</h3>
+        <p class="hint">Formula enforced server-side.</p>
+        <div class="calc">
+          <div class="calc-row"><span>Bank statement</span><span>$1,438,300.50</span></div>
+          <div class="calc-row"><span>+ Deposits in transit</span><span>$0.00</span></div>
+          <div class="calc-row"><span>&minus; Outstanding checks</span><span>$25,000.00</span></div>
+          <div class="calc-row total"><span>Reconciled bank</span><span>$1,413,300.50</span></div>
+          <div class="calc-row"><span>Trial balance</span><span>$1,425,800.50</span></div>
+          <div class="calc-row bad"><span>Variance</span><span>$12,500</span></div>
+        </div>
+        <div style="margin-top:16px;padding:14px 16px;background:linear-gradient(135deg,rgba(249,115,22,0.1),rgba(234,179,8,0.05));border-radius:12px;border:1px solid rgba(249,115,22,0.2);">
+          <div style="font-size:11px;font-weight:700;color:#f97316;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">AI DIAGNOSIS</div>
+          <div style="font-size:14px;color:white;line-height:1.5;">Likely an uncleared wire or unbooked bank fee. Check outstanding transactions.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:24px;">
+      <h3 style="margin:0 0 12px;font-size:16px;font-weight:700;">Recent runs</h3>
+      <table class="recent">
+        <thead><tr><th>Date</th><th>Trial</th><th>Reconciled</th><th>Variance</th><th>Status</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>Today, 6:00 AM</td><td>$1,425,800</td><td>$1,425,800</td><td style="color:#10b981;font-weight:700;">$0</td><td><span class="pill good">Balanced</span></td><td style="color:rgba(255,255,255,0.4);">Automatic</td></tr>
+          <tr><td>Today, 6:00 AM</td><td>$892,300</td><td>$879,800</td><td style="color:#f97316;font-weight:700;">$12,500</td><td><span class="pill bad">Off balance</span></td><td style="color:rgba(255,255,255,0.4);">Automatic</td></tr>
+          <tr><td>Today, 10:24 AM</td><td>$2,100,000</td><td>$2,100,000</td><td style="color:#10b981;font-weight:700;">$0</td><td><span class="pill warn">Violation</span></td><td style="color:rgba(255,255,255,0.4);">You clicked</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

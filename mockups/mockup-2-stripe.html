@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SmartRecon — Stripe Dashboard style</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #ffffff;
+    color: #1a1f36;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .back { position: fixed; top: 14px; left: 14px; background: white; border: 1px solid #e3e8ee; padding: 5px 10px; border-radius: 6px; text-decoration: none; color: #697386; font-size: 12px; font-weight: 500; }
+  .back:hover { color: #635bff; border-color: #635bff; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+  .sidebar-hint { color: #635bff; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+  .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #e3e8ee; }
+  .app-header h1 { margin: 0; font-size: 22px; font-weight: 700; color: #1a1f36; letter-spacing: -0.01em; }
+  .subtitle { color: #697386; font-size: 13px; margin-top: 2px; }
+  .token-bar { display: flex; gap: 8px; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #00d924; }
+  .badge { background: #ffeeba; color: #8a5e00; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; }
+  .ghost { background: white; border: 1px solid #e3e8ee; color: #4f566b; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; }
+  .ghost:hover { background: #f6f9fc; }
+
+  .metric-strip { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1px; background: #e3e8ee; border: 1px solid #e3e8ee; border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+  .metric { background: white; padding: 20px; }
+  .metric-label { color: #697386; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+  .metric-value { font-size: 22px; font-weight: 600; color: #1a1f36; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  .metric-delta { font-size: 12px; margin-top: 4px; font-weight: 500; }
+  .delta-bad { color: #cd3d64; }
+  .delta-good { color: #00857b; }
+
+  .grid { display: grid; gap: 20px; grid-template-columns: 5fr 4fr; }
+  .card { background: white; border: 1px solid #e3e8ee; border-radius: 8px; overflow: hidden; }
+  .card-head { padding: 16px 20px; border-bottom: 1px solid #e3e8ee; }
+  .card-head h3 { margin: 0; font-size: 15px; font-weight: 600; color: #1a1f36; }
+  .card-head p { margin: 2px 0 0; color: #697386; font-size: 12px; }
+  .card-body { padding: 20px; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+  .field span { font-size: 12px; color: #4f566b; font-weight: 500; }
+  .field input, .field select { background: white; border: 1px solid #e3e8ee; color: #1a1f36; padding: 8px 10px; border-radius: 4px; font-size: 13px; font-family: inherit; box-shadow: inset 0 1px 2px rgba(0,0,0,0.03); }
+  .field input:focus, .field select:focus { outline: none; border-color: #635bff; box-shadow: 0 0 0 3px rgba(99,91,255,0.15); }
+
+  .calc { padding: 0; }
+  .calc-row { display: flex; justify-content: space-between; padding: 10px 20px; color: #4f566b; font-variant-numeric: tabular-nums; font-size: 13px; border-bottom: 1px solid #f6f9fc; }
+  .calc-row.total { font-weight: 600; color: #1a1f36; }
+  .calc-row.bad { color: #cd3d64; font-weight: 600; }
+
+  .primary { background: #635bff; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: inherit; box-shadow: 0 1px 1px rgba(0,0,0,0.1); }
+  .primary:hover { background: #524ce0; }
+  .primary.wide { width: 100%; padding: 10px; }
+
+  .recent { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .recent th, .recent td { text-align: left; padding: 10px 20px; border-bottom: 1px solid #e3e8ee; }
+  .recent th { color: #697386; font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: #f6f9fc; }
+  .recent tr:last-child td { border-bottom: none; }
+  .pill { display: inline-flex; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 500; }
+  .pill.good { background: #dcf7dc; color: #005f2c; }
+  .pill.bad { background: #ffe5eb; color: #a5063f; }
+  .pill.warn { background: #ffeeba; color: #8a5e00; }
+
+  .section-gap { margin-top: 24px; }
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">&larr; All mockups</a>
+  <div class="app">
+
+    <div class="app-header">
+      <div>
+        <div class="sidebar-hint">Reconciliation</div>
+        <h1>SmartRecon</h1>
+        <div class="subtitle">3-way escrow reconciliation dashboard</div>
+      </div>
+      <div class="token-bar">
+        <span class="badge">TEST DATA</span>
+        <span class="dot"></span>
+        <span style="font-size:13px;color:#4f566b;">demo@smartrecon.dev</span>
+        <button class="ghost">Sign out</button>
+      </div>
+    </div>
+
+    <div class="metric-strip">
+      <div class="metric">
+        <div class="metric-label">Accounts monitored</div>
+        <div class="metric-value">3</div>
+        <div class="metric-delta">+1 this week</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Reconciliations today</div>
+        <div class="metric-value">3</div>
+        <div class="metric-delta delta-good">100% coverage</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Total variance</div>
+        <div class="metric-value">$12,500</div>
+        <div class="metric-delta delta-bad">1 account off</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Days to reimburse</div>
+        <div class="metric-value">44</div>
+        <div class="metric-delta">of 45 available</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>Run reconciliation</h3>
+          <p>Enter balances to compute the 3-way check.</p>
+        </div>
+        <div class="card-body">
+          <div class="field"><span>Jurisdiction</span><select><option>Texas — TDI Rule P-27</option></select></div>
+          <div class="field"><span>Trial balance</span><input value="1,425,800.50" /></div>
+          <div class="field"><span>Book balance</span><input value="1,425,800.50" /></div>
+          <div class="field"><span>Bank statement balance</span><input value="1,438,300.50" /></div>
+          <div class="field"><span>Outstanding checks</span><input value="25,000.00" /></div>
+          <button class="primary wide" style="margin-top:8px;">Execute reconciliation</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>Preview</h3>
+          <p>Live math &middot; not saved yet</p>
+        </div>
+        <div class="calc">
+          <div class="calc-row"><span>Bank statement</span><span>$1,438,300.50</span></div>
+          <div class="calc-row"><span>+ Deposits in transit</span><span>$0.00</span></div>
+          <div class="calc-row"><span>&minus; Outstanding checks</span><span>$25,000.00</span></div>
+          <div class="calc-row total"><span>Reconciled bank</span><span>$1,413,300.50</span></div>
+          <div class="calc-row"><span>Trial balance</span><span>$1,425,800.50</span></div>
+          <div class="calc-row bad"><span>Variance</span><span>$12,500.00</span></div>
+        </div>
+        <div style="padding:16px 20px;border-top:1px solid #e3e8ee;">
+          <span class="pill bad">Variance detected</span>
+          <p style="margin:10px 0 0;font-size:12px;color:#4f566b;">Books and bank do not match. Investigate within the 45-day window.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-gap">
+      <div class="card-head">
+        <h3>Recent runs</h3>
+        <p>Last 3 reconciliations across all accounts</p>
+      </div>
+      <table class="recent">
+        <thead><tr><th>Date</th><th>Trial</th><th>Reconciled bank</th><th>Variance</th><th>Status</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>2026-08-12</td><td>$1,425,800.50</td><td>$1,425,800.50</td><td>$0.00</td><td><span class="pill good">Balanced</span></td><td style="color:#697386;">Automatic</td></tr>
+          <tr><td>2026-08-12</td><td>$892,300.00</td><td>$879,800.00</td><td style="color:#cd3d64;font-weight:600;">$12,500.00</td><td><span class="pill bad">Off balance</span></td><td style="color:#697386;">Automatic</td></tr>
+          <tr><td>2026-08-12</td><td>$2,100,000.00</td><td>$2,100,000.00</td><td>$0.00</td><td><span class="pill warn">Rule violation</span></td><td style="color:#697386;">You clicked</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>

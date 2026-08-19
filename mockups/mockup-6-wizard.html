@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SmartRecon — 4-step Wizard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #fafafa;
+    color: #212121;
+    font-family: 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .back { position: fixed; top: 16px; left: 16px; background: white; border: 1px solid #e0e0e0; padding: 6px 12px; border-radius: 6px; text-decoration: none; color: #666; font-size: 12px; font-weight: 500; }
+  .back:hover { color: #4caf50; border-color: #4caf50; }
+
+  .app { max-width: 900px; margin: 0 auto; padding: 40px 24px 60px; }
+  .app-header { text-align: center; margin-bottom: 40px; }
+  .app-header h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; color: #212121; }
+  .subtitle { color: #757575; font-size: 14px; margin-top: 6px; font-weight: 500; }
+
+  /* ---------- Stepper ---------- */
+  .stepper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    max-width: 720px;
+    margin: 0 auto 48px;
+    position: relative;
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+  .step-circle {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: white;
+    border: 2px solid #e0e0e0;
+    color: #bdbdbd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 17px;
+    transition: all .3s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .step.done .step-circle {
+    background: #4caf50;
+    border-color: #4caf50;
+    color: white;
+    box-shadow: 0 2px 8px rgba(76,175,80,0.3);
+  }
+  .step.done .step-circle::after {
+    content: '\2713';
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .step.done .step-circle .num { display: none; }
+  .step.active .step-circle {
+    background: #4caf50;
+    border-color: #4caf50;
+    color: white;
+    box-shadow: 0 2px 8px rgba(76,175,80,0.3);
+  }
+  .step-label {
+    font-size: 14px;
+    color: #757575;
+    margin-top: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .step.done .step-label,
+  .step.active .step-label { color: #212121; font-weight: 600; }
+
+  /* connector line */
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 25px;
+    left: calc(50% + 30px);
+    width: calc(100% - 60px);
+    height: 3px;
+    background: #e0e0e0;
+    z-index: -1;
+    transition: background .3s ease;
+  }
+  .step.done:not(:last-child)::after { background: #4caf50; }
+
+  /* ---------- Content card ---------- */
+  .card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 40px 44px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    min-height: 420px;
+  }
+  .card h2 { margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .card .lede { color: #757575; margin: 0 0 28px; font-size: 14px; }
+
+  .step-content { display: none; }
+  .step-content.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+  .field label { font-size: 13px; color: #424242; font-weight: 600; }
+  .field input, .field select {
+    background: #fafafa;
+    border: 1px solid #e0e0e0;
+    color: #212121;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: inherit;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: #4caf50;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(76,175,80,0.15);
+  }
+  .field small { color: #9e9e9e; font-size: 12px; margin-top: 4px; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* ---------- Review step ---------- */
+  .review-block { background: #fafafa; border: 1px solid #e0e0e0; border-radius: 10px; padding: 20px 24px; margin-bottom: 16px; }
+  .review-block h4 { margin: 0 0 12px; font-size: 12px; color: #4caf50; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+  .review-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eeeeee; }
+  .review-row:last-child { border-bottom: none; }
+  .review-row .k { color: #757575; }
+  .review-row .v { font-weight: 600; color: #212121; font-variant-numeric: tabular-nums; }
+
+  /* ---------- Result step (final) ---------- */
+  .result-hero {
+    text-align: center;
+    padding: 20px 0 24px;
+  }
+  .result-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: #fff1f2;
+    color: #e11d48;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 4px 16px rgba(225,29,72,0.15);
+  }
+  .result-hero.good .result-icon { background: #ecfdf5; color: #4caf50; box-shadow: 0 4px 16px rgba(76,175,80,0.20); }
+  .result-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+  .result-title.bad { color: #e11d48; }
+  .result-title.good { color: #4caf50; }
+  .result-sub { color: #757575; margin-top: 6px; font-size: 14px; }
+  .result-value { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; margin: 16px 0 8px; font-variant-numeric: tabular-nums; }
+  .ai-callout {
+    background: #f0fdf4;
+    border-left: 3px solid #4caf50;
+    padding: 16px 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    text-align: left;
+  }
+  .ai-callout h5 { margin: 0 0 6px; font-size: 11px; color: #4caf50; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+  .ai-callout p { margin: 0 0 12px; color: #212121; font-size: 14px; line-height: 1.6; }
+  .ai-callout p:last-child { margin-bottom: 0; }
+
+  /* ---------- Nav buttons ---------- */
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid #f0f0f0;
+  }
+  .btn {
+    padding: 12px 26px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .15s;
+    border: none;
+  }
+  .btn.primary { background: #4caf50; color: white; box-shadow: 0 2px 6px rgba(76,175,80,0.25); }
+  .btn.primary:hover { background: #43a047; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(76,175,80,0.30); }
+  .btn.ghost { background: white; border: 1px solid #e0e0e0; color: #757575; }
+  .btn.ghost:hover { color: #212121; border-color: #bdbdbd; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .actions-right { display: flex; gap: 12px; }
+  .step-indicator { color: #9e9e9e; font-size: 13px; }
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">&larr; All mockups</a>
+
+  <div class="app">
+    <div class="app-header">
+      <h1>SmartRecon</h1>
+      <div class="subtitle">Daily 3-way escrow reconciliation</div>
+    </div>
+
+    <!-- Stepper -->
+    <div class="stepper" id="stepper">
+      <div class="step active" data-step="1"><div class="step-circle"><span class="num">1</span></div><div class="step-label">Your books</div></div>
+      <div class="step" data-step="2"><div class="step-circle"><span class="num">2</span></div><div class="step-label">Your bank</div></div>
+      <div class="step" data-step="3"><div class="step-circle"><span class="num">3</span></div><div class="step-label">Review</div></div>
+      <div class="step" data-step="4"><div class="step-circle"><span class="num">4</span></div><div class="step-label">Result</div></div>
+    </div>
+
+    <!-- Content Card -->
+    <div class="card">
+
+      <!-- STEP 1 -->
+      <div class="step-content active" data-content="1">
+        <h2>Step 1 &middot; Numbers from your books</h2>
+        <p class="lede">These come from your internal accounting system.</p>
+
+        <div class="field">
+          <label>Jurisdiction</label>
+          <select id="f_jurisdiction">
+            <option value="Texas (TDI Rule P-27)">Texas &mdash; TDI Rule P-27</option>
+            <option>California &mdash; DFPI &sect; 12413.5</option>
+            <option>Florida &mdash; FLOIR Rule 69O-186.008</option>
+            <option>ALTA Best Practices</option>
+          </select>
+          <small>Sets which state's affidavit rules apply.</small>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Trial balance</label>
+            <input id="f_trial" type="number" step="0.01" value="1425800.5" />
+            <small>Sum of every open guaranty file's balance.</small>
+          </div>
+          <div class="field">
+            <label>Book balance</label>
+            <input id="f_book" type="number" step="0.01" value="1425800.5" />
+            <small>Running total from receipts &amp; disbursements journal.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="step-content" data-content="2">
+        <h2>Step 2 &middot; Numbers from your bank</h2>
+        <p class="lede">These come from this month's bank statement.</p>
+
+        <div class="field">
+          <label>Bank statement balance</label>
+          <input id="f_bank" type="number" step="0.01" value="1438300.5" />
+          <small>The ending balance printed on the statement.</small>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label>Deposits in transit</label>
+            <input id="f_deposits" type="number" step="0.01" value="0" />
+            <small>Money you deposited but the bank has not shown yet.</small>
+          </div>
+          <div class="field">
+            <label>Outstanding checks</label>
+            <input id="f_checks" type="number" step="0.01" value="25000" />
+            <small>Checks you wrote that have not cleared yet.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="step-content" data-content="3">
+        <h2>Step 3 &middot; Review before you save</h2>
+        <p class="lede">Check the numbers. Click back if something looks wrong.</p>
+
+        <div class="review-block">
+          <h4>From your books</h4>
+          <div class="review-row"><span class="k">Jurisdiction</span><span class="v" id="r_jurisdiction">Texas &mdash; TDI Rule P-27</span></div>
+          <div class="review-row"><span class="k">Trial balance</span><span class="v" id="r_trial">$1,425,800.50</span></div>
+          <div class="review-row"><span class="k">Book balance</span><span class="v" id="r_book">$1,425,800.50</span></div>
+        </div>
+
+        <div class="review-block">
+          <h4>From your bank</h4>
+          <div class="review-row"><span class="k">Bank statement</span><span class="v" id="r_bank">$1,438,300.50</span></div>
+          <div class="review-row"><span class="k">+ Deposits in transit</span><span class="v" id="r_deposits">$0.00</span></div>
+          <div class="review-row"><span class="k">&minus; Outstanding checks</span><span class="v" id="r_checks">$25,000.00</span></div>
+        </div>
+
+        <div class="review-block" style="background:#f0fdf4;border-color:#a7f3d0;">
+          <h4 style="color:#059669;">What we will compute</h4>
+          <div class="review-row"><span class="k">Reconciled bank</span><span class="v" id="r_reconciled">$1,413,300.50</span></div>
+          <div class="review-row"><span class="k">Variance (trial &minus; reconciled)</span><span class="v" id="r_variance">$12,500.00</span></div>
+        </div>
+      </div>
+
+      <!-- STEP 4 (Result) -->
+      <div class="step-content" data-content="4">
+        <div class="result-hero" id="result_hero">
+          <div class="result-icon" id="result_icon">&#9888;</div>
+          <h2 class="result-title bad" id="result_title" style="margin-bottom:4px;">Off balance</h2>
+          <div class="result-sub" id="result_sub">Your books and your bank do not match today.</div>
+          <div class="result-value" id="result_value" style="color:#e11d48;">$12,500.00</div>
+        </div>
+
+        <div class="ai-callout">
+          <h5>AI diagnosis</h5>
+          <p id="ai_summary">Your books say $1,425,800.50 but the bank reconciles to $1,413,300.50. That is $12,500.00 short. Common causes: an uncleared deposit, a bank fee that was not booked, or a wire that landed in the wrong account.</p>
+          <h5>Recommended action</h5>
+          <p id="ai_action">Check outstanding wires and recent bank fees. If unresolved within 45 days, state rules require you to reimburse from operating funds.</p>
+        </div>
+      </div>
+
+      <!-- Nav -->
+      <div class="actions">
+        <button class="btn ghost" id="btn_back" onclick="goBack()">&larr; Back</button>
+        <div class="actions-right">
+          <span class="step-indicator" id="indicator">Step 1 of 4</span>
+          <button class="btn primary" id="btn_next" onclick="goNext()">Next &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let current = 1;
+  const total = 4;
+
+  function money(n) {
+    return Number(n || 0).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+  }
+
+  function render() {
+    // stepper marks
+    document.querySelectorAll('.step').forEach((el) => {
+      const s = Number(el.dataset.step);
+      el.classList.remove('active', 'done');
+      if (s < current) el.classList.add('done');
+      else if (s === current) el.classList.add('active');
+    });
+
+    // content
+    document.querySelectorAll('.step-content').forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.content) === current);
+    });
+
+    // back button
+    document.getElementById('btn_back').disabled = current === 1;
+
+    // next button label
+    const next = document.getElementById('btn_next');
+    if (current === total) {
+      next.textContent = 'Start over';
+    } else if (current === total - 1) {
+      next.textContent = 'Execute reconciliation \u2713';
+    } else {
+      next.innerHTML = 'Next \u2192';
+    }
+
+    document.getElementById('indicator').textContent = `Step ${current} of ${total}`;
+  }
+
+  function refreshReview() {
+    const trial = Number(document.getElementById('f_trial').value);
+    const book = Number(document.getElementById('f_book').value);
+    const bank = Number(document.getElementById('f_bank').value);
+    const dep = Number(document.getElementById('f_deposits').value);
+    const chk = Number(document.getElementById('f_checks').value);
+    const jur = document.getElementById('f_jurisdiction').value;
+    const reconciled = bank + dep - chk;
+    const variance = +(trial - reconciled).toFixed(2);
+
+    document.getElementById('r_jurisdiction').textContent = jur;
+    document.getElementById('r_trial').textContent = money(trial);
+    document.getElementById('r_book').textContent = money(book);
+    document.getElementById('r_bank').textContent = money(bank);
+    document.getElementById('r_deposits').textContent = money(dep);
+    document.getElementById('r_checks').textContent = money(chk);
+    document.getElementById('r_reconciled').textContent = money(reconciled);
+    document.getElementById('r_variance').textContent = money(variance);
+
+    // color variance in review
+    const varEl = document.getElementById('r_variance');
+    varEl.style.color = variance === 0 ? '#059669' : '#e11d48';
+
+    // Result step
+    const hero = document.getElementById('result_hero');
+    const icon = document.getElementById('result_icon');
+    const title = document.getElementById('result_title');
+    const sub = document.getElementById('result_sub');
+    const val = document.getElementById('result_value');
+    const summary = document.getElementById('ai_summary');
+    const action = document.getElementById('ai_action');
+
+    if (variance === 0) {
+      hero.classList.remove('bad'); hero.classList.add('good');
+      icon.innerHTML = '\u2713';
+      title.textContent = 'Balanced';
+      title.className = 'result-title good';
+      sub.textContent = 'All three balances match. Nothing to investigate.';
+      val.textContent = money(0);
+      val.style.color = '#059669';
+      summary.textContent = '3-Way balance verified. All three numbers agree perfectly.';
+      action.textContent = 'No action required. Send the affidavit to your compliance officer.';
+    } else {
+      hero.classList.remove('good'); hero.classList.add('bad');
+      icon.innerHTML = '\u26A0';
+      title.textContent = 'Off balance';
+      title.className = 'result-title bad';
+      const dir = variance > 0 ? 'short' : 'over';
+      sub.textContent = `Bank is ${dir} by ${money(Math.abs(variance))}. Investigate now.`;
+      val.textContent = money(variance);
+      val.style.color = '#e11d48';
+      summary.textContent = `Your books say ${money(trial)} but the bank reconciles to ${money(reconciled)}. That is ${money(Math.abs(variance))} ${dir}. Common causes: an uncleared deposit, a bank fee that was not booked, or a wire that landed in the wrong account.`;
+      action.textContent = 'Check outstanding wires and recent bank fees. If unresolved within 45 days, state rules require you to reimburse from operating funds.';
+    }
+  }
+
+  function goNext() {
+    if (current === total) {
+      current = 1;
+      render();
+      return;
+    }
+    if (current === 2) refreshReview();
+    if (current < total) current++;
+    if (current === 4) refreshReview();
+    render();
+  }
+
+  function goBack() {
+    if (current > 1) current--;
+    render();
+  }
+
+  render();
+</script>
+</body>
+</html>

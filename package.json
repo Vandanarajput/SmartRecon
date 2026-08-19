@@ -1,0 +1,32 @@
+{
+  "name": "smartrecon-backend",
+  "version": "1.0.0",
+  "description": "Autonomous multi-tenant 3-way escrow reconciliation engine with daily automation",
+  "main": "src/lambda.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "deploy:dev": "serverless deploy --stage dev",
+    "deploy:prod": "serverless deploy --stage prod",
+    "db:schema": "psql $DATABASE_URL -f schema.sql",
+    "daily:local": "node scripts/runDailyLocal.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.26.0",
+    "@aws-sdk/client-kms": "^3.600.0",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/client-ses": "^3.600.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.12.0",
+    "serverless-http": "^3.2.0",
+    "stripe": "^16.0.0"
+  },
+  "devDependencies": {
+    "serverless": "^3.38.0"
+  }
+}

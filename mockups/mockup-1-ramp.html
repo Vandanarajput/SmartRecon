@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SmartRecon — Ramp / Mercury style</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #faf8f4;
+    color: #1c1a17;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .back { position: fixed; top: 16px; left: 16px; background: white; border: 1px solid #e8e2d5; padding: 6px 12px; border-radius: 8px; text-decoration: none; color: #6b6558; font-size: 12px; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .back:hover { color: #059669; border-color: #059669; }
+  .app { max-width: 1220px; margin: 0 auto; padding: 32px 28px 60px; }
+  .app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+  .app-header h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+  .subtitle { color: #6b6558; font-size: 13px; margin-top: 2px; font-weight: 500; }
+  .token-bar { display: flex; gap: 10px; align-items: center; background: white; border: 1px solid #e8e2d5; border-radius: 12px; padding: 6px 8px 6px 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #059669; box-shadow: 0 0 0 3px #d1fae5; }
+  .badge { background: #fef3c7; color: #d97706; padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; }
+  .ghost { background: transparent; border: 1px solid #e8e2d5; color: #6b6558; padding: 6px 14px; border-radius: 12px; cursor: pointer; font-size: 13px; font-weight: 500; }
+
+  .help { background: linear-gradient(135deg, #fef7ec 0%, #fef3e0 100%); border: 1px solid #f5deba; border-radius: 16px; padding: 22px 26px; margin-bottom: 24px; }
+  .help h3 { margin: 0 0 18px; font-size: 16px; }
+  .help-steps { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .help-step { display: flex; gap: 14px; }
+  .help-num { width: 30px; height: 30px; border-radius: 50%; background: white; color: #059669; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,0.06); border: 1px solid #e8e2d5; flex-shrink: 0; }
+  .help-step strong { display: block; font-size: 14px; margin-bottom: 4px; }
+  .help-step p { margin: 0; color: #6b6558; font-size: 12px; line-height: 1.6; }
+
+  .grid { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+  .panel { background: white; border: 1px solid #e8e2d5; border-radius: 16px; padding: 24px 26px; box-shadow: 0 4px 16px rgba(28,26,23,0.06); }
+  .panel h3 { margin: 0 0 4px; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .panel-hint { color: #6b6558; font-size: 13px; margin: 0 0 18px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field span { font-size: 12px; color: #6b6558; font-weight: 600; }
+  .field input, .field select { background: #f7f5f1; border: 1px solid #e8e2d5; color: #1c1a17; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-family: inherit; }
+  .field small { color: #9a9385; font-size: 12px; }
+
+  .status-hero { display: flex; gap: 18px; align-items: center; padding: 22px 24px; border-radius: 16px; margin-bottom: 22px; background: #fff1f2; border: 1px solid #fecdd3; }
+  .status-icon { width: 48px; height: 48px; border-radius: 50%; background: white; box-shadow: 0 1px 2px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; font-size: 26px; color: #e11d48; }
+  .status-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .status-sub { color: #6b6558; font-size: 13px; margin-top: 3px; font-weight: 500; }
+
+  .calc { background: #f7f5f1; border: 1px solid #e8e2d5; border-radius: 12px; padding: 14px 20px; font-size: 14px; }
+  .calc-row { display: flex; justify-content: space-between; padding: 8px 0; color: #6b6558; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .calc-row.total { border-top: 1px solid #e8e2d5; margin-top: 6px; padding-top: 12px; color: #1c1a17; font-weight: 700; font-size: 15px; }
+  .calc-row.bad { color: #e11d48; }
+
+  .primary { background: #059669; color: white; border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 20px; box-shadow: 0 1px 2px rgba(5,150,105,0.3); font-family: inherit; }
+  .primary:hover { background: #047857; }
+
+  .recent { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .recent th, .recent td { text-align: left; padding: 12px; border-bottom: 1px solid #e8e2d5; }
+  .recent th { color: #6b6558; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .pill { display: inline-flex; padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid; }
+  .pill.good { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+  .pill.bad { background: #fff1f2; color: #e11d48; border-color: #fecdd3; }
+  .pill.warn { background: #fffbeb; color: #d97706; border-color: #fde68a; }
+
+  .section-gap { margin-top: 24px; }
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">&larr; All mockups</a>
+  <div class="app">
+
+    <div class="app-header">
+      <div>
+        <h1>SmartRecon</h1>
+        <div class="subtitle">3-Way Escrow Reconciliation</div>
+      </div>
+      <div class="token-bar">
+        <span class="badge">DEMO</span>
+        <span class="dot"></span>
+        <span style="font-size:13px;">demo@smartrecon.dev <span style="color:#6b6558;">&middot; ADMIN</span></span>
+        <button class="ghost">Sign out</button>
+      </div>
+    </div>
+
+    <div class="help">
+      <h3>What is a 3-way reconciliation?</h3>
+      <div class="help-steps">
+        <div class="help-step">
+          <div class="help-num">1</div>
+          <div><strong>You give us three numbers</strong><p>What your books say, what your ledger says, and what the bank statement says.</p></div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">2</div>
+          <div><strong>We do the math</strong><p>Bank statement + deposits in transit &minus; outstanding checks.</p></div>
+        </div>
+        <div class="help-step">
+          <div class="help-num">3</div>
+          <div><strong>We tell you the answer</strong><p>If your books equal the reconciled bank, you are balanced.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h3>Step 1 &middot; Numbers from your books</h3>
+        <p class="panel-hint">These come from your internal accounting system.</p>
+        <div class="field"><span>Jurisdiction</span><select><option>Texas (TDI Rule P-27)</option></select></div>
+        <div class="field"><span>Trial balance</span><input value="1425800.5" /><small>Sum of every open guaranty file's balance.</small></div>
+        <div class="field"><span>Book balance</span><input value="1425800.5" /></div>
+        <div class="field"><span>Bank statement</span><input value="1438300.5" /></div>
+        <div class="field"><span>Outstanding checks</span><input value="25000" /></div>
+      </div>
+
+      <div class="panel">
+        <h3>Step 3 &middot; What we would tell you</h3>
+        <p class="panel-hint">Updates live as you type.</p>
+        <div class="status-hero">
+          <div class="status-icon">&#9888;</div>
+          <div>
+            <div class="status-title">Off balance</div>
+            <div class="status-sub">Off by $12,500.00 (bank is short)</div>
+          </div>
+        </div>
+        <div class="calc">
+          <div class="calc-row"><span>Bank statement</span><span>$1,438,300.50</span></div>
+          <div class="calc-row"><span>+ Deposits in transit</span><span>$0.00</span></div>
+          <div class="calc-row"><span>&minus; Outstanding checks</span><span>$25,000.00</span></div>
+          <div class="calc-row total"><span>= Reconciled bank</span><span>$1,413,300.50</span></div>
+          <div class="calc-row"><span>Your trial balance</span><span>$1,425,800.50</span></div>
+          <div class="calc-row total bad"><span>Variance</span><span>$12,500.00</span></div>
+        </div>
+        <button class="primary">Execute reconciliation</button>
+      </div>
+    </div>
+
+    <div class="panel section-gap">
+      <h3>Recent runs</h3>
+      <table class="recent">
+        <thead><tr><th>Date</th><th>Trial</th><th>Reconciled bank</th><th>Variance</th><th>Status</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>2026-08-12</td><td>$1,425,800.50</td><td>$1,425,800.50</td><td style="color:#059669;font-weight:600;">$0.00</td><td><span class="pill good">Balanced</span></td><td style="color:#6b6558;">Automatic</td></tr>
+          <tr><td>2026-08-12</td><td>$892,300.00</td><td>$879,800.00</td><td style="color:#e11d48;font-weight:600;">$12,500.00</td><td><span class="pill bad">Off balance</span></td><td style="color:#6b6558;">Automatic</td></tr>
+          <tr><td>2026-08-12</td><td>$2,100,000.00</td><td>$2,100,000.00</td><td style="color:#059669;font-weight:600;">$0.00</td><td><span class="pill warn">Rule violation</span></td><td style="color:#6b6558;">You clicked</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>
