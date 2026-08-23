@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>P3 · Case Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f6f8;--card:#fff;--line:#e4e7ec;--ink:#171a20;--dim:#767f8c;--faint:#a5adb9;
+      --blue:#2f5fd6;--good:#0e7a4d;--goodbg:#e9f7f0;--bad:#c8352d;--badbg:#fdefee;--amber:#a9700a;--amberbg:#fdf5e6;--purple:#6b3fc4;--purplebg:#f2edfd}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px}
+.app{display:grid;grid-template-columns:288px 1fr;height:100vh;overflow:hidden}
+
+/* sidebar */
+.side{background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.sh{padding:16px 18px;border-bottom:1px solid var(--line)}
+.sh h1{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.sh p{font-size:11.5px;color:var(--dim);margin-top:1px}
+.sstat{display:flex;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.ss{flex:1}
+.ss-n{font-size:19px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.ss-l{font-size:10px;color:var(--dim);letter-spacing:.05em;text-transform:uppercase;margin-top:3px}
+.ss.a .ss-n{color:var(--bad)}.ss.b .ss-n{color:var(--good)}
+.slist{flex:1;overflow-y:auto}
+.item{padding:12px 18px;border-bottom:1px solid #f1f3f5;cursor:pointer;border-left:3px solid transparent;transition:.12s}
+.item:hover{background:#fafbfc}
+.item.on{background:#f5f8fe;border-left-color:var(--blue)}
+.it-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.it-a{font-size:13px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.d-bad{background:var(--bad)}.d-amber{background:var(--amber)}.d-purple{background:var(--purple)}.d-good{background:var(--good)}
+.it-s{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--dim)}
+.it-d{font-size:10.5px;font-weight:600;margin-top:3px}
+
+/* main */
+.main{overflow-y:auto;padding:22px 28px 60px}
+.mh{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px}
+.mh h2{font-size:24px;font-weight:700;letter-spacing:-.025em}
+.mh .sub{font-size:12.5px;color:var(--dim);margin-top:3px}
+.pill{padding:5px 11px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.p-bad{background:var(--badbg);color:var(--bad)}.p-amber{background:var(--amberbg);color:var(--amber)}
+.p-purple{background:var(--purplebg);color:var(--purple)}.p-good{background:var(--goodbg);color:var(--good)}
+
+.clock{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:20px;margin-bottom:16px}
+.cn{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1;color:var(--bad)}
+.cl{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-top:2px}
+.track{flex:1}
+.tr-bar{height:6px;background:#eef0f3;border-radius:3px;overflow:hidden;margin-bottom:6px}
+.tr-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--bad));border-radius:3px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.tr-e{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--dim)}
+
+.cols{display:grid;grid-template-columns:1fr 356px;gap:16px;align-items:start}
+@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.card+.card{margin-top:16px}
+.ct{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:13px;display:flex;justify-content:space-between;align-items:center}
+.ct .edit{font-size:10.5px;color:var(--blue);cursor:pointer;letter-spacing:0;text-transform:none;font-weight:600}
+
+/* editable balance rows */
+.br{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f1f3f5;font-size:13px}
+.br:last-of-type{border-bottom:none}
+.br .bl{display:flex;align-items:center;gap:8px}
+.bn{width:16px;height:16px;border-radius:50%;background:#eef0f3;color:var(--dim);display:grid;place-items:center;font-size:9px;font-weight:700}
+.bv{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;font-weight:500;text-align:right;width:130px;padding:3px 6px;border:none;background:transparent;border-radius:4px;font-size:13px;color:var(--ink)}
+.bv:hover{background:#f3f5f8;box-shadow:inset 0 0 0 1px var(--line)}
+.bv:focus{outline:none;background:#fff;box-shadow:inset 0 0 0 2px var(--blue)}
+.br.sub .bl{padding-left:24px;color:var(--dim);font-size:12.5px}
+.br.tot{border-top:2px solid var(--ink);margin-top:5px;padding-top:9px;font-weight:700}
+.br.tot .bv{font-weight:700}
+
+.pw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pb{border:1.5px solid var(--line);border-radius:7px;padding:9px 11px;transition:.25s}
+.pb.ok{border-color:#a8dcc3;background:var(--goodbg)}
+.pb.no{border-color:#eebbb7;background:var(--badbg)}
+.pl{font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--dim);margin-bottom:4px}
+.pv{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.pb.ok .pv{color:var(--good)}.pb.no .pv{color:var(--bad)}
+
+.runbar{display:flex;gap:9px;margin-top:14px}
+.btn{padding:9px 16px;border-radius:7px;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+.btn:hover{border-color:#c8cdd6}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#000}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.diag{border-left:3px solid var(--bad);padding-left:14px;margin-top:2px}
+.diag.amber{border-left-color:var(--amber)}.diag.good{border-left-color:var(--good)}.diag.purple{border-left-color:var(--purple)}
+.dh2{font-size:17px;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.dp{font-size:13px;color:var(--dim);line-height:1.6;margin-bottom:13px}
+.cz{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f1f3f5;font-size:12.5px;line-height:1.5;cursor:pointer;transition:.12s}
+.cz:hover{padding-left:4px;color:var(--blue)}
+.cz:last-child{border-bottom:none}
+.cz .n{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--faint);padding-top:1px}
+
+/* timeline */
+.tl{position:relative;padding-left:20px}
+.tl:before{content:"";position:absolute;left:4px;top:5px;bottom:5px;width:2px;background:var(--line)}
+.ev{position:relative;padding-bottom:15px}
+.ev:last-child{padding-bottom:0}
+.ev:before{content:"";position:absolute;left:-20px;top:3px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #c9cfd8}
+.ev.now:before{border-color:var(--bad);background:var(--bad)}
+.et{font-size:12.5px;font-weight:600}
+.em{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--faint);margin:1px 0 3px}
+.ed{font-size:12px;color:var(--dim);line-height:1.5}
+
+/* checklist */
+.chk{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #f1f3f5;font-size:12.5px;line-height:1.45;cursor:pointer}
+.chk:last-of-type{border-bottom:none}
+.chk:hover .box{border-color:var(--good)}
+.box{width:15px;height:15px;border:1.5px solid #c9cfd8;border-radius:4px;flex-shrink:0;margin-top:1px;transition:.15s;position:relative}
+.box.on{background:var(--good);border-color:var(--good)}
+.box.on:after{content:"✓";position:absolute;color:#fff;font-size:10px;left:2.5px;top:-2px;font-weight:700}
+.chk.done span:last-child{color:var(--faint);text-decoration:line-through}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;padding:11px 19px;border-radius:8px;font-size:13px;transition:.35s cubic-bezier(.2,.8,.2,1);z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;margin-right:7px;vertical-align:-1px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style></head><body>
+
+<div class="app">
+  <aside class="side">
+    <div class="sh"><h1>SmartRecon</h1><p>Acme Title Company</p></div>
+    <div class="sstat">
+      <div class="ss a"><div class="ss-n" id="s-exc">3</div><div class="ss-l">Exceptions</div></div>
+      <div class="ss b"><div class="ss-n" id="s-bal">1</div><div class="ss-l">In balance</div></div>
+      <div class="ss"><div class="ss-n" id="s-due">10d</div><div class="ss-l">Next due</div></div>
+    </div>
+    <div class="slist" id="slist"></div>
+  </aside>
+
+  <main class="main">
+    <div class="mh">
+      <div><h2 id="m-acct">—</h2><div class="sub" id="m-sub">—</div></div>
+      <span class="pill" id="m-pill">—</span>
+    </div>
+
+    <div class="clock" id="m-clock">
+      <div><div class="cn" id="c-days">10</div><div class="cl">days to reimburse</div></div>
+      <div class="track"><div class="tr-bar"><div class="tr-fill" id="c-fill" style="width:22%"></div></div>
+        <div class="tr-e"><span id="c-from">STATEMENT 31 AUG</span><span id="c-to">DUE 15 OCT</span></div></div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <div class="card">
+          <div class="ct"><span>Balances — click any figure to edit</span><span class="edit" onclick="resetAcct()">reset</span></div>
+          <div class="br"><span class="bl"><span class="bn">1</span>Trial balance</span><input class="bv" id="v-trial"></div>
+          <div class="br"><span class="bl"><span class="bn">2</span>Book balance</span><input class="bv" id="v-book"></div>
+          <div class="br"><span class="bl"><span class="bn">3</span>Bank statement</span><input class="bv" id="v-stmt"></div>
+          <div class="br sub"><span class="bl">+ Deposits in transit</span><input class="bv" id="v-tran"></div>
+          <div class="br sub"><span class="bl">− Outstanding cheques</span><input class="bv" id="v-outs"></div>
+          <div class="br tot"><span class="bl">Reconciled bank</span><input class="bv" id="v-rec" readonly></div>
+
+          <div class="ct" style="margin-top:18px">Pairwise comparison</div>
+          <div class="pw">
+            <div class="pb" id="p12"><div class="pl">1 vs 2</div><div class="pv">—</div></div>
+            <div class="pb" id="p13"><div class="pl">1 vs 3</div><div class="pv">—</div></div>
+            <div class="pb" id="p23"><div class="pl">2 vs 3</div><div class="pv">—</div></div>
+          </div>
+
+          <div class="runbar">
+            <button class="btn pri" id="run">Run reconciliation</button>
+            <button class="btn" onclick="toast('Would import the BAI2 statement and match uncleared items.')">Import BAI2</button>
+            <button class="btn" onclick="toast('Would generate the signed affidavit for filing.')">Export affidavit</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ct">Diagnosis</div>
+          <div class="diag" id="diag">
+            <div class="dh2" id="d-h">—</div>
+            <div class="dp" id="d-p">—</div>
+            <div id="d-causes"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ct">Case history</div>
+          <div class="tl" id="tl"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="ct"><span>Resolution</span><span class="edit" id="prog">0 of 4</span></div>
+          <div id="checks"></div>
+          <div class="runbar"><button class="btn pri" style="flex:1" id="resolve">Mark resolved</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=(id)=>document.getElementById(id);
+const cents=(s)=>Math.round((parseFloat(String(s).replace(/[,$\s]/g,''))||0)*100);
+const fmt=(c)=>(c/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd=(c)=>'$'+fmt(c);
+
+const ACCOUNTS=[
+  {id:'a',acct:'Chase ****7098',bank:'CHASE',stmt:'31 Aug 2026',due:'15 Oct 2026',days:10,pct:78,
+   v:{trial:12000000,book:12000000,stmt:14950000,tran:3000000,outs:6000000},
+   history:[{t:'Statement imported',m:'21 Aug · BAI2',d:'148 transactions. 3 outstanding cheques and 2 deposits in transit matched automatically.'},
+            {t:'In balance',m:'31 Jul · prior period',d:'All three components agreed at $100,000.00.'}]},
+  {id:'b',acct:'Wells ****2214',bank:'WELLS',stmt:'31 Aug 2026',due:null,days:null,pct:0,
+   v:{trial:86230000,book:89230000,stmt:89230000,tran:0,outs:0},
+   history:[{t:'Statement imported',m:'21 Aug · BAI2',d:'91 transactions matched.'}]},
+  {id:'c',acct:'BofA ****5560',bank:'BOFA',stmt:'31 Aug 2026',due:null,days:null,pct:0,
+   v:{trial:210000000,book:210000000,stmt:210124000,tran:0,outs:0},
+   history:[{t:'Statement imported',m:'21 Aug · BAI2',d:'312 transactions matched.'}]},
+  {id:'d',acct:'Chase ****3301',bank:'CHASE',stmt:'31 Aug 2026',due:null,days:null,pct:0,
+   v:{trial:142580050,book:142580050,stmt:142580050,tran:0,outs:0},
+   history:[{t:'Reconciled — in balance',m:'18 Aug · automatic',d:'All three components agreed.'}]},
+];
+ACCOUNTS.forEach(a=>{a.orig={...a.v};a.checks=[false,false,false,false];a.resolved=false;a.ran=true;});
+
+let cur=ACCOUNTS[0];
+
+const CHECKS=['Confirm components 1 and 2 agree','Review statement for unrecorded bank charges','Trace disbursements to the correct account','Reimburse from operating funds'];
+
+function analyse(a){
+  const rec=a.v.stmt+a.v.tran-a.v.outs;
+  const d12=a.v.trial-a.v.book, d13=a.v.trial-rec, d23=a.v.book-rec;
+  let k,tone,label,h,p,causes;
+  if(a.resolved){k='resolved';tone='good';label='RESOLVED';h='Case closed';p='The difference was investigated and corrected.';causes=[];}
+  else if(d12!==0){k='internal';tone='purple';label='INTERNAL DISCREPANCY';
+    h='Your own records disagree by '+usd(Math.abs(d12));
+    p='Components 1 and 2 both come from internal accounting and should already match. Until they do, comparing either against the bank tells you nothing.';
+    causes=['A receipt or disbursement was journalled but never posted to a file.','An entry was posted to the wrong file number.','A file balance was edited without a matching journal entry.'];}
+  else if(d13>0){k='short';tone='bad';label='SHORTAGE — UNRESOLVED';
+    h='Short by '+usd(d13);
+    p='Internal records agree. The bank reconciles to '+usd(d13)+' less than the books account for — client money is missing from the account.';
+    causes=['Bank charges — wire fees, printed cheques — never recorded in the books.','Funds disbursed from this account but deposited into another one.'];}
+  else if(d13<0){k='excess';tone='amber';label='EXCESS — AWAITING TRACE';
+    h='Holding '+usd(-d13)+' too much';
+    p='The bank reconciles to more than the books account for. An escrow account may hold only funds belonging to specific guaranty files.';
+    causes=['Operating funds are being held in the escrow account.','A deposit was paid in that belonged in a different account.'];}
+  else {k='balanced';tone='good';label='IN BALANCE';h='All three balances agree';
+    p='Components 1, 2 and 3 reconcile at '+usd(a.v.trial)+'. Nothing to investigate.';causes=[];}
+  return {rec,d12,d13,d23,k,tone,label,h,p,causes};
+}
+
+function sidebar(){
+  $('slist').innerHTML=ACCOUNTS.map(a=>{
+    const r=analyse(a);
+    const dotc={short:'d-bad',excess:'d-amber',internal:'d-purple',balanced:'d-good',resolved:'d-good'}[r.k];
+    const line={short:'Short '+usd(r.d13),excess:'Excess '+usd(-r.d13),internal:'Internal · '+usd(Math.abs(r.d12)),
+                balanced:'In balance',resolved:'Resolved'}[r.k];
+    const due=r.k==='short'&&a.days?`<div class="it-d" style="color:var(--bad)">${a.days} days to reimburse</div>`
+             :`<div class="it-d" style="color:var(--faint)">${r.k==='balanced'||r.k==='resolved'?'Closed':'Not a shortage'}</div>`;
+    return `<div class="item ${a.id===cur.id?'on':''}" onclick="pick('${a.id}')">
+      <div class="it-top"><span class="it-a">${a.acct}</span><span class="dot ${dotc}"></span></div>
+      <div class="it-s">${line}</div>${due}</div>`;}).join('');
+  const exc=ACCOUNTS.filter(a=>{const r=analyse(a);return r.k!=='balanced'&&r.k!=='resolved';}).length;
+  $('s-exc').textContent=exc; $('s-bal').textContent=ACCOUNTS.length-exc;
+  const nd=ACCOUNTS.find(a=>analyse(a).k==='short'&&a.days);
+  $('s-due').textContent=nd?nd.days+'d':'—';
+}
+
+function paint(){
+  const a=cur, r=analyse(a);
+  $('m-acct').textContent=a.acct;
+  $('m-sub').textContent=`Statement ${a.stmt} · ${a.bank} · Acme Title Company`;
+  $('m-pill').textContent=r.label; $('m-pill').className='pill p-'+r.tone;
+
+  const showClock = r.k==='short';
+  $('m-clock').style.display = showClock?'flex':'none';
+  if(showClock){ $('c-days').textContent=a.days; $('c-fill').style.width=a.pct+'%';
+    $('c-from').textContent='STATEMENT '+a.stmt.toUpperCase(); $('c-to').textContent='DUE '+a.due.toUpperCase(); }
+
+  $('v-trial').value=fmt(a.v.trial); $('v-book').value=fmt(a.v.book);
+  $('v-stmt').value=fmt(a.v.stmt); $('v-tran').value=fmt(a.v.tran); $('v-outs').value=fmt(a.v.outs);
+  $('v-rec').value=fmt(r.rec);
+
+  const pb=(id,d)=>{const b=$(id);b.className='pb '+(d===0?'ok':'no');
+    b.querySelector('.pv').textContent=d===0?'agree':usd(Math.abs(d));};
+  pb('p12',r.d12); pb('p13',r.d13); pb('p23',r.d23);
+
+  $('diag').className='diag '+r.tone;
+  $('d-h').textContent=r.h; $('d-p').textContent=r.p;
+  $('d-causes').innerHTML=r.causes.map((c,i)=>
+    `<div class="cz" onclick="toast('Would list the transactions matching this cause.')"><span class="n">0${i+1}</span><span>${c}</span></div>`).join('');
+
+  const hist=[{t:r.h,m:'21 Aug 2026 · 09:14 · automatic',d:r.p,now:true},...a.history];
+  $('tl').innerHTML=hist.map(e=>
+    `<div class="ev ${e.now?'now':''}"><div class="et">${e.t}</div><div class="em">${e.m}</div><div class="ed">${e.d}</div></div>`).join('');
+
+  $('checks').innerHTML=CHECKS.map((c,i)=>
+    `<div class="chk ${a.checks[i]?'done':''}" onclick="tick(${i})"><span class="box ${a.checks[i]?'on':''}"></span><span>${c}</span></div>`).join('');
+  const done=a.checks.filter(Boolean).length;
+  $('prog').textContent=done+' of 4';
+  $('resolve').disabled = a.resolved || done<4;
+  $('resolve').textContent = a.resolved?'Resolved':'Mark resolved';
+
+  sidebar();
+}
+
+function pick(id){ cur=ACCOUNTS.find(a=>a.id===id); paint(); }
+function tick(i){ cur.checks[i]=!cur.checks[i]; paint();
+  if(cur.checks.every(Boolean)) toast('All steps complete — the case can be closed.'); }
+function resetAcct(){ cur.v={...cur.orig}; paint(); toast('Balances reset.'); }
+
+$('resolve').onclick=()=>{ cur.resolved=true; paint(); toast(cur.acct+' marked resolved.'); };
+$('run').onclick=()=>{ const b=$('run'); b.disabled=true; b.innerHTML='<span class="spin"></span>Running';
+  setTimeout(()=>{ b.disabled=false; b.textContent='Run reconciliation'; paint();
+    toast('Reconciliation stored · '+analyse(cur).label.toLowerCase()); },850); };
+
+['trial','book','stmt','tran','outs'].forEach(k=>{
+  const el=$('v-'+k);
+  el.addEventListener('input',()=>{ cur.v[k]=cents(el.value);
+    const r=analyse(cur); $('v-rec').value=fmt(r.rec);
+    const pb=(id,d)=>{const b=$(id);b.className='pb '+(d===0?'ok':'no');
+      b.querySelector('.pv').textContent=d===0?'agree':usd(Math.abs(d));};
+    pb('p12',r.d12); pb('p13',r.d13); pb('p23',r.d23); });
+  el.addEventListener('focus',()=>{ el.value=String(cur.v[k]/100); el.select(); });
+  el.addEventListener('blur',()=>{ cur.v[k]=cents(el.value); paint(); });
+});
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2500); }
+
+paint();
+</script>
+</body></html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>A · Worksheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e8e6e1;font-family:'Source Serif 4',Georgia,serif;color:#1a1815;padding:40px 20px;font-size:15px}
+.sheet{max-width:820px;margin:0 auto;background:#fdfcfa;padding:56px 64px;box-shadow:0 1px 3px rgba(0,0,0,.10),0 12px 32px rgba(0,0,0,.10)}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #1a1815;padding-bottom:14px;margin-bottom:6px}
+h1{font-size:23px;font-weight:700;letter-spacing:-.01em}
+.sub{font-size:12.5px;color:#6b645c;margin-top:3px;font-style:italic}
+.meta{text-align:right;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.85;color:#4a443d}
+.meta b{color:#1a1815;font-weight:500}
+.rule-note{font-size:11.5px;color:#6b645c;padding:8px 0 26px;border-bottom:1px solid #ddd8d0;margin-bottom:28px;font-style:italic}
+section{margin-bottom:30px}
+.sec-title{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#8a7f72;margin-bottom:3px}
+.sec-desc{font-size:12.5px;color:#6b645c;font-style:italic;margin-bottom:12px}
+.line{display:flex;align-items:baseline;font-family:'JetBrains Mono',monospace;font-size:13.5px;padding:5px 0}
+.line .lbl{white-space:nowrap}
+.line .dots{flex:1;border-bottom:1px dotted #b8b0a5;margin:0 8px;transform:translateY(-4px)}
+.line .amt{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
+.line.sum{border-top:1px solid #1a1815;margin-top:7px;padding-top:8px;font-weight:700}
+.line.indent .lbl{padding-left:22px;color:#4a443d}
+.verdict{border:2px solid #9c2b25;background:#fbf3f2;padding:20px 24px;margin:34px 0 30px}
+.verdict-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:#9c2b25;margin-bottom:8px}
+.verdict h2{font-size:20px;font-weight:700;margin-bottom:9px;letter-spacing:-.01em}
+.verdict p{font-size:14px;line-height:1.65;color:#3d3830}
+.findings{margin-top:16px;padding-top:14px;border-top:1px solid #e0cfcc}
+.findings h3{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#8a7f72;margin-bottom:8px}
+.findings ol{padding-left:20px;font-size:13.5px;line-height:1.7}
+.findings li{margin-bottom:5px}
+.cert{border-top:2.5px solid #1a1815;margin-top:38px;padding-top:20px}
+.cert p{font-size:12.5px;line-height:1.7;color:#4a443d;font-style:italic;margin-bottom:26px}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.sig{border-top:1px solid #1a1815;padding-top:7px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.09em;color:#6b645c;text-transform:uppercase}
+.foot{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#8a7f72;margin-top:32px;padding-top:12px;border-top:1px solid #ddd8d0}
+</style></head><body>
+<div class="sheet">
+  <div class="doc-head">
+    <div><h1>Escrow Reconciliation</h1><div class="sub">Three-way comparison of trust account balances</div></div>
+    <div class="meta">ACCOUNT &nbsp;<b>Chase ****7098</b><br>STATEMENT &nbsp;<b>31 Aug 2026</b><br>PREPARED &nbsp;<b>21 Aug 2026</b><br>REF &nbsp;<b>REC-2026-0841</b></div>
+  </div>
+  <div class="rule-note">The three individual balances must be compared. If all three parts do not agree, the difference must be investigated and corrected.</div>
+
+  <section>
+    <div class="sec-title">Component 1 — Escrow Trial Balance</div>
+    <div class="sec-desc">From internal accounting. The sum of every open guaranty file.</div>
+    <div class="line"><span class="lbl">Open guaranty files (14)</span><span class="dots"></span><span class="amt">120,000.00</span></div>
+    <div class="line sum"><span class="lbl">Trial balance</span><span class="dots"></span><span class="amt">120,000.00</span></div>
+  </section>
+
+  <section>
+    <div class="sec-title">Component 2 — Book Balance</div>
+    <div class="sec-desc">From internal accounting, prepared independently of Component 1.</div>
+    <div class="line"><span class="lbl">Opening balance, 31 Jul 2026</span><span class="dots"></span><span class="amt">100,000.00</span></div>
+    <div class="line indent"><span class="lbl">Add — receipts journal</span><span class="dots"></span><span class="amt">80,000.00</span></div>
+    <div class="line indent"><span class="lbl">Less — disbursements journal</span><span class="dots"></span><span class="amt">(60,000.00)</span></div>
+    <div class="line sum"><span class="lbl">Book balance</span><span class="dots"></span><span class="amt">120,000.00</span></div>
+  </section>
+
+  <section>
+    <div class="sec-title">Component 3 — Reconciled Bank Balance</div>
+    <div class="sec-desc">From the bank statement, adjusted for uncleared items.</div>
+    <div class="line"><span class="lbl">Closing balance per statement</span><span class="dots"></span><span class="amt">149,500.00</span></div>
+    <div class="line indent"><span class="lbl">Add — deposits in transit (2)</span><span class="dots"></span><span class="amt">30,000.00</span></div>
+    <div class="line indent"><span class="lbl">Less — outstanding cheques (3)</span><span class="dots"></span><span class="amt">(60,000.00)</span></div>
+    <div class="line sum"><span class="lbl">Reconciled bank balance</span><span class="dots"></span><span class="amt">119,500.00</span></div>
+  </section>
+
+  <section>
+    <div class="sec-title">Comparison</div>
+    <div class="line"><span class="lbl">Component 1 against Component 2</span><span class="dots"></span><span class="amt">agree</span></div>
+    <div class="line"><span class="lbl">Component 1 against Component 3</span><span class="dots"></span><span class="amt">500.00</span></div>
+    <div class="line"><span class="lbl">Component 2 against Component 3</span><span class="dots"></span><span class="amt">500.00</span></div>
+  </section>
+
+  <div class="verdict">
+    <div class="verdict-tag">OUT OF BALANCE — SHORTAGE</div>
+    <h2>The account is short by $500.00</h2>
+    <p>Internal records agree with one another. The bank reconciles to $500.00 less than the books account for, indicating client money absent from the account.</p>
+    <div class="findings">
+      <h3>Causes to investigate</h3>
+      <ol>
+        <li>Bank charges — wire fees, printed cheques, service charges — not recorded in the books.</li>
+        <li>Funds disbursed from this account but deposited into another account.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="cert">
+    <p>Shortages disclosed by this reconciliation must be reimbursed to the escrow account within 45 days of the statement date — on or before <b>15 October 2026</b>.</p>
+    <div class="sigs"><div class="sig">Prepared by &nbsp;·&nbsp; Date</div><div class="sig">Reviewed by &nbsp;·&nbsp; Date</div></div>
+  </div>
+  <div class="foot"><span>SmartRecon</span><span>REC-2026-0841</span><span>Page 1 of 1</span></div>
+</div>
+</body></html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>C · Case File</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f4f5f7;color:#1b1f26;font-family:Inter,system-ui,sans-serif;font-size:14px}
+.app{display:grid;grid-template-columns:296px 1fr;min-height:100vh}
+.side{background:#fff;border-right:1px solid #e2e5ea}
+.side-head{padding:18px 20px;border-bottom:1px solid #e2e5ea}
+.side-head h1{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.side-head p{font-size:11.5px;color:#7a828e;margin-top:2px}
+.filters{display:flex;gap:5px;padding:12px 16px;border-bottom:1px solid #e2e5ea}
+.chip{font-size:11.5px;padding:4px 10px;border-radius:999px;background:#f0f2f5;color:#5b6472;font-weight:500}
+.chip.on{background:#1b1f26;color:#fff}
+.case{padding:14px 20px;border-bottom:1px solid #eef0f3;border-left:3px solid transparent}
+.case.sel{background:#f7f9fd;border-left-color:#2f5fd6}
+.case-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.case-acct{font-size:13px;font-weight:600}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.red{background:#d9453f}.dot.amber{background:#d98a12}.dot.green{background:#15884f}
+.case-amt{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#5b6472;margin-bottom:5px}
+.case-due{font-size:11px;font-weight:600}
+.due-urgent{color:#d9453f}.due-ok{color:#7a828e}
+.main{padding:26px 34px}
+.crumb{font-size:11.5px;color:#7a828e;margin-bottom:14px;font-family:'JetBrains Mono',monospace}
+.case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:22px}
+.case-head h2{font-size:23px;font-weight:700;letter-spacing:-.02em}
+.case-head .sub{font-size:13px;color:#7a828e;margin-top:4px}
+.status-pill{background:#fdecec;color:#b3312b;border:1px solid #f3c9c7;padding:5px 12px;border-radius:6px;font-size:11.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.clock{background:#fff;border:1px solid #e2e5ea;border-radius:10px;padding:18px 22px;display:flex;align-items:center;gap:22px;margin-bottom:20px}
+.clock-num{font-size:38px;font-weight:700;color:#d9453f;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:1}
+.clock-lbl{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#7a828e;margin-top:3px}
+.bar{flex:1}
+.bar-track{height:7px;background:#eef0f3;border-radius:4px;overflow:hidden;margin-bottom:7px}
+.bar-fill{height:100%;width:22%;background:linear-gradient(90deg,#d98a12,#d9453f);border-radius:4px}
+.bar-ends{display:flex;justify-content:space-between;font-size:11px;color:#7a828e;font-family:'JetBrains Mono',monospace}
+.grid2{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid #e2e5ea;border-radius:10px;padding:20px}
+.card h3{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#7a828e;margin-bottom:14px}
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:5px;top:5px;bottom:5px;width:2px;background:#e2e5ea}
+.ev{position:relative;padding-bottom:18px}
+.ev:last-child{padding-bottom:0}
+.ev:before{content:"";position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #c4cad3}
+.ev.now:before{border-color:#d9453f;background:#d9453f}
+.ev-t{font-size:13.5px;font-weight:600;margin-bottom:2px}
+.ev-m{font-family:'JetBrains Mono',monospace;font-size:11px;color:#7a828e;margin-bottom:4px}
+.ev-d{font-size:12.5px;color:#5b6472;line-height:1.55}
+.bal{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef0f3;font-size:13px}
+.bal:last-of-type{border-bottom:none}
+.bal .v{font-family:'JetBrains Mono',monospace;font-weight:500;font-variant-numeric:tabular-nums}
+.bal.gap{border-top:2px solid #1b1f26;margin-top:6px;padding-top:10px;font-weight:700}
+.bal.gap .v{color:#d9453f}
+.chk{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #eef0f3;font-size:13px;line-height:1.45}
+.chk:last-child{border-bottom:none}
+.box{width:15px;height:15px;border:1.5px solid #c4cad3;border-radius:3.5px;flex-shrink:0;margin-top:2px}
+.box.done{background:#15884f;border-color:#15884f;position:relative}
+.box.done:after{content:"✓";position:absolute;color:#fff;font-size:10px;left:2.5px;top:-1px;font-weight:700}
+.acts{display:flex;gap:8px;margin-top:20px}
+.btn{padding:9px 16px;border-radius:7px;font-size:13px;font-weight:600;border:1px solid #d5d9e0;background:#fff}
+.btn.pri{background:#1b1f26;color:#fff;border-color:#1b1f26}
+</style></head><body><div class="app">
+<aside class="side">
+  <div class="side-head"><h1>SmartRecon</h1><p>Acme Title Company</p></div>
+  <div class="filters"><span class="chip on">Open · 3</span><span class="chip">Resolved</span><span class="chip">All</span></div>
+  <div class="case sel"><div class="case-top"><span class="case-acct">Chase ****7098</span><span class="dot red"></span></div>
+    <div class="case-amt">Short $500.00</div><div class="case-due due-urgent">10 days to reimburse</div></div>
+  <div class="case"><div class="case-top"><span class="case-acct">Wells ****2214</span><span class="dot amber"></span></div>
+    <div class="case-amt">Internal · $30,000.00</div><div class="case-due due-ok">Not a shortage</div></div>
+  <div class="case"><div class="case-top"><span class="case-acct">BofA ****5560</span><span class="dot amber"></span></div>
+    <div class="case-amt">Excess $1,240.00</div><div class="case-due due-ok">Awaiting trace</div></div>
+  <div class="case"><div class="case-top"><span class="case-acct">Chase ****3301</span><span class="dot green"></span></div>
+    <div class="case-amt">In balance</div><div class="case-due due-ok">Closed 18 Aug</div></div>
+</aside>
+
+<main class="main">
+  <div class="crumb">CASES / REC-2026-0841</div>
+  <div class="case-head">
+    <div><h2>Chase ****7098</h2><div class="sub">Statement 31 Aug 2026 · opened 4 days ago · Acme Title Company</div></div>
+    <span class="status-pill">SHORTAGE — UNRESOLVED</span>
+  </div>
+
+  <div class="clock">
+    <div><div class="clock-num">10</div><div class="clock-lbl">days remaining</div></div>
+    <div class="bar"><div class="bar-track"><div class="bar-fill"></div></div>
+      <div class="bar-ends"><span>Statement 31 Aug</span><span>Reimburse by 15 Oct</span></div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><h3>Case history</h3>
+      <div class="tl">
+        <div class="ev now"><div class="ev-t">Shortage confirmed — $500.00</div><div class="ev-m">21 Aug 2026 · 09:14 · automatic</div>
+          <div class="ev-d">Trial and book agree at $120,000.00. Reconciled bank is $119,500.00. Likely an unrecorded bank charge, or funds disbursed here and deposited elsewhere.</div></div>
+        <div class="ev"><div class="ev-t">Statement imported</div><div class="ev-m">21 Aug 2026 · 09:12 · BAI2</div>
+          <div class="ev-d">148 transactions. 3 outstanding cheques and 2 deposits in transit matched automatically.</div></div>
+        <div class="ev"><div class="ev-t">In balance</div><div class="ev-m">31 Jul 2026 · prior period</div>
+          <div class="ev-d">All three components agreed at $100,000.00.</div></div>
+      </div></div>
+
+    <div>
+      <div class="card"><h3>Balances</h3>
+        <div class="bal"><span>1 · Trial balance</span><span class="v">$120,000.00</span></div>
+        <div class="bal"><span>2 · Book balance</span><span class="v">$120,000.00</span></div>
+        <div class="bal"><span>3 · Reconciled bank</span><span class="v">$119,500.00</span></div>
+        <div class="bal gap"><span>Shortage</span><span class="v">$500.00</span></div></div>
+
+      <div class="card" style="margin-top:20px"><h3>Resolution checklist</h3>
+        <div class="chk"><span class="box done"></span><span>Confirm trial and book agree</span></div>
+        <div class="chk"><span class="box"></span><span>Review statement for unrecorded bank charges</span></div>
+        <div class="chk"><span class="box"></span><span>Trace disbursements to the correct account</span></div>
+        <div class="chk"><span class="box"></span><span>Reimburse from operating funds</span></div>
+        <div class="acts"><button class="btn pri">Add finding</button><button class="btn">Mark resolved</button></div></div>
+    </div>
+  </div>
+</main></div></body></html>

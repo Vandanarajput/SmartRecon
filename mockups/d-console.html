@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>D · Operator Console</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0c0f;color:#c9d3e0;font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+.bar{display:flex;align-items:center;justify-content:space-between;background:#0f1318;border-bottom:1px solid #1e242e;padding:0 16px;height:38px}
+.bar-l{display:flex;align-items:center;gap:20px}
+.logo{font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:13.5px;color:#e8eef7;letter-spacing:-.01em}
+.tabs{display:flex;gap:2px}
+.tab{padding:5px 12px;font-size:11.5px;color:#5f6b7c;border-radius:4px}
+.tab.on{background:#1a212b;color:#8fb4ff}
+.bar-r{display:flex;align-items:center;gap:16px;font-size:11px;color:#5f6b7c}
+.live{display:flex;align-items:center;gap:6px;color:#3ddc84}
+.pulse{width:6px;height:6px;border-radius:50%;background:#3ddc84}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid #1e242e}
+.kpi{padding:12px 16px;border-right:1px solid #1e242e}
+.kpi:last-child{border-right:none}
+.kpi-l{font-size:9.5px;letter-spacing:.13em;color:#5f6b7c;margin-bottom:5px}
+.kpi-v{font-size:20px;font-weight:600;color:#e8eef7;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kpi-v.bad{color:#ff5f56}.kpi-v.warn{color:#ffbd2e}.kpi-v.ok{color:#3ddc84}
+.kpi-d{font-size:10px;color:#5f6b7c;margin-top:3px}
+.body{display:grid;grid-template-columns:1fr 372px;height:calc(100vh - 38px - 74px)}
+.grid-wrap{border-right:1px solid #1e242e;overflow:hidden}
+.grid-head{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid #1e242e;background:#0d1116}
+.grid-title{font-size:10px;letter-spacing:.13em;color:#5f6b7c}
+.srch{background:#131820;border:1px solid #1e242e;border-radius:4px;padding:4px 9px;font-size:11px;color:#5f6b7c;width:190px;font-family:inherit}
+table{width:100%;border-collapse:collapse}
+th{font-size:9.5px;letter-spacing:.11em;color:#5f6b7c;text-align:left;padding:8px 12px;border-bottom:1px solid #1e242e;font-weight:500;background:#0d1116}
+td{padding:7px 12px;border-bottom:1px solid #151a21;font-variant-numeric:tabular-nums}
+tr.sel td{background:#141b26}
+tr.sel td:first-child{box-shadow:inset 2px 0 0 #4d8dff}
+.num{text-align:right}
+.acct{color:#e8eef7;font-weight:500}
+.st{display:inline-block;padding:1.5px 7px;border-radius:3px;font-size:9.5px;font-weight:600;letter-spacing:.05em}
+.st.short{background:#2b1213;color:#ff5f56}
+.st.excess{background:#2b2110;color:#ffbd2e}
+.st.internal{background:#231a2e;color:#c08fff}
+.st.ok{background:#0f2419;color:#3ddc84}
+.dim{color:#5f6b7c}
+.red{color:#ff5f56}.grn{color:#3ddc84}.amb{color:#ffbd2e}
+.pane{overflow-y:auto}
+.pane-head{padding:14px 18px;border-bottom:1px solid #1e242e;background:#0d1116}
+.pane-head h2{font-family:'IBM Plex Sans',sans-serif;font-size:16px;color:#e8eef7;font-weight:600;letter-spacing:-.01em}
+.pane-head .m{font-size:10.5px;color:#5f6b7c;margin-top:3px}
+.blk{padding:14px 18px;border-bottom:1px solid #1e242e}
+.blk-t{font-size:9.5px;letter-spacing:.13em;color:#5f6b7c;margin-bottom:10px}
+.r{display:flex;justify-content:space-between;padding:4px 0;font-size:12px}
+.r .v{font-variant-numeric:tabular-nums;color:#e8eef7}
+.r.tot{border-top:1px solid #2a323e;margin-top:6px;padding-top:8px;font-weight:600}
+.cmpr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.cb{background:#0f141b;border:1px solid #1e242e;border-radius:4px;padding:8px}
+.cb.no{border-color:#4a1f1e;background:#170f10}
+.cb.ok{border-color:#16402a;background:#0c1712}
+.cb-l{font-size:9px;letter-spacing:.09em;color:#5f6b7c;margin-bottom:4px}
+.cb-v{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.cb.ok .cb-v{color:#3ddc84}.cb.no .cb-v{color:#ff5f56}
+.cause{font-size:11.5px;line-height:1.6;color:#9aa8bb;padding-left:14px;position:relative;margin-bottom:7px}
+.cause:before{content:">";position:absolute;left:0;color:#ff5f56}
+.alert{background:#1c1508;border:1px solid #5a4410;border-radius:4px;padding:9px 11px;font-size:11px;color:#ffbd2e;line-height:1.5}
+.foot{height:36px;border-top:1px solid #1e242e;background:#0f1318;display:flex;align-items:center;gap:18px;padding:0 16px;font-size:10.5px;color:#5f6b7c}
+kbd{background:#1a212b;border:1px solid #2a323e;border-radius:3px;padding:1.5px 5px;color:#9aa8bb;font-family:inherit;font-size:10px;margin-right:5px}
+</style></head><body>
+
+<div class="bar">
+  <div class="bar-l"><span class="logo">SMARTRECON</span>
+    <div class="tabs"><span class="tab on">RECONCILE</span><span class="tab">STATEMENTS</span><span class="tab">LEDGERS</span><span class="tab">AUDIT</span></div></div>
+  <div class="bar-r"><span class="live"><span class="pulse"></span>LIVE</span><span>ACME TITLE CO</span><span>21 AUG 2026 11:42:07</span></div>
+</div>
+
+<div class="strip">
+  <div class="kpi"><div class="kpi-l">ACCOUNTS</div><div class="kpi-v">24</div><div class="kpi-d">4 banks</div></div>
+  <div class="kpi"><div class="kpi-l">IN BALANCE</div><div class="kpi-v ok">19</div><div class="kpi-d">79.2%</div></div>
+  <div class="kpi"><div class="kpi-l">EXCEPTIONS</div><div class="kpi-v bad">5</div><div class="kpi-d">2 shortage · 1 excess · 2 internal</div></div>
+  <div class="kpi"><div class="kpi-l">NET EXPOSURE</div><div class="kpi-v bad">-32,760.00</div><div class="kpi-d">across 5 accounts</div></div>
+  <div class="kpi"><div class="kpi-l">NEAREST DEADLINE</div><div class="kpi-v warn">10d</div><div class="kpi-d">CHASE 7098 · 15 Oct</div></div>
+</div>
+
+<div class="body">
+  <div class="grid-wrap">
+    <div class="grid-head"><span class="grid-title">ACCOUNTS — SORTED BY EXPOSURE</span><input class="srch" value="status:exception" readonly></div>
+    <table>
+      <thead><tr><th>ACCOUNT</th><th>BANK</th><th class="num">TRIAL</th><th class="num">BOOK</th><th class="num">REC. BANK</th><th class="num">1v2</th><th class="num">1v3</th><th>STATUS</th><th class="num">DUE</th></tr></thead>
+      <tbody>
+        <tr class="sel"><td class="acct">****7098</td><td class="dim">CHASE</td><td class="num">120,000.00</td><td class="num">120,000.00</td><td class="num red">119,500.00</td><td class="num grn">0.00</td><td class="num red">500.00</td><td><span class="st short">SHORT</span></td><td class="num amb">10d</td></tr>
+        <tr><td class="acct">****2214</td><td class="dim">WELLS</td><td class="num red">862,300.00</td><td class="num">892,300.00</td><td class="num">892,300.00</td><td class="num red">30,000.00</td><td class="num red">30,000.00</td><td><span class="st internal">INTERNAL</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****5560</td><td class="dim">BOFA</td><td class="num">2,100,000.00</td><td class="num">2,100,000.00</td><td class="num amb">2,101,240.00</td><td class="num grn">0.00</td><td class="num amb">-1,240.00</td><td><span class="st excess">EXCESS</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****8842</td><td class="dim">CHASE</td><td class="num">445,120.00</td><td class="num">445,120.00</td><td class="num red">443,100.00</td><td class="num grn">0.00</td><td class="num red">2,020.00</td><td><span class="st short">SHORT</span></td><td class="num amb">27d</td></tr>
+        <tr><td class="acct">****1907</td><td class="dim">PNC</td><td class="num red">78,400.00</td><td class="num">79,400.00</td><td class="num">79,400.00</td><td class="num red">1,000.00</td><td class="num red">1,000.00</td><td><span class="st internal">INTERNAL</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****3301</td><td class="dim">CHASE</td><td class="num">1,425,800.50</td><td class="num">1,425,800.50</td><td class="num">1,425,800.50</td><td class="num grn">0.00</td><td class="num grn">0.00</td><td><span class="st ok">BALANCED</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****4417</td><td class="dim">WELLS</td><td class="num">96,750.00</td><td class="num">96,750.00</td><td class="num">96,750.00</td><td class="num grn">0.00</td><td class="num grn">0.00</td><td><span class="st ok">BALANCED</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****6620</td><td class="dim">BOFA</td><td class="num">312,480.00</td><td class="num">312,480.00</td><td class="num">312,480.00</td><td class="num grn">0.00</td><td class="num grn">0.00</td><td><span class="st ok">BALANCED</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****9034</td><td class="dim">PNC</td><td class="num">54,900.00</td><td class="num">54,900.00</td><td class="num">54,900.00</td><td class="num grn">0.00</td><td class="num grn">0.00</td><td><span class="st ok">BALANCED</span></td><td class="num dim">—</td></tr>
+        <tr><td class="acct">****2288</td><td class="dim">CHASE</td><td class="num">733,010.00</td><td class="num">733,010.00</td><td class="num">733,010.00</td><td class="num grn">0.00</td><td class="num grn">0.00</td><td><span class="st ok">BALANCED</span></td><td class="num dim">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="pane">
+    <div class="pane-head"><h2>CHASE ****7098</h2><div class="m">STMT 31 AUG 2026 · BAI2 IMPORT 09:12 · 148 TXNS</div></div>
+
+    <div class="blk"><div class="blk-t">COMPONENTS</div>
+      <div class="r"><span class="dim">1 TRIAL BALANCE</span><span class="v">120,000.00</span></div>
+      <div class="r"><span class="dim">2 BOOK BALANCE</span><span class="v">120,000.00</span></div>
+      <div class="r"><span class="dim">3 STATEMENT</span><span class="v">149,500.00</span></div>
+      <div class="r"><span class="dim">&nbsp;&nbsp;+ IN TRANSIT (2)</span><span class="v">30,000.00</span></div>
+      <div class="r"><span class="dim">&nbsp;&nbsp;- OUTSTANDING (3)</span><span class="v">60,000.00</span></div>
+      <div class="r tot"><span>3 RECONCILED BANK</span><span class="v red">119,500.00</span></div>
+    </div>
+
+    <div class="blk"><div class="blk-t">PAIRWISE</div>
+      <div class="cmpr">
+        <div class="cb ok"><div class="cb-l">1 vs 2</div><div class="cb-v">0.00</div></div>
+        <div class="cb no"><div class="cb-l">1 vs 3</div><div class="cb-v">500.00</div></div>
+        <div class="cb no"><div class="cb-l">2 vs 3</div><div class="cb-v">500.00</div></div>
+      </div>
+    </div>
+
+    <div class="blk"><div class="blk-t">DIAGNOSIS — BANK LOWER</div>
+      <div class="cause">Bank charges (wire fees, printed cheques) not recorded in books</div>
+      <div class="cause">Funds disbursed here, deposited into another account</div>
+    </div>
+
+    <div class="blk"><div class="blk-t">OBLIGATION</div>
+      <div class="alert">SHORTAGE 500.00 — reimburse by 15 OCT 2026 (10 days). Statutory 45-day window from statement date.</div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <span><kbd>J</kbd><kbd>K</kbd>navigate</span>
+  <span><kbd>R</kbd>re-run</span>
+  <span><kbd>I</kbd>import BAI2</span>
+  <span><kbd>X</kbd>export affidavit</span>
+  <span><kbd>/</kbd>filter</span>
+  <span style="margin-left:auto">24 accounts · 5 exceptions · last sync 11:42:07</span>
+</div>
+</body></html>

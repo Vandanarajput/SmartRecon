@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>P1 · Guided Entry</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#12131a;--paper:#faf9f7;--line:#e5e2dc;--dim:#8a867e;--accent:#2f4fe0;--good:#0d7a4f;--bad:#c4362f;--amber:#b5760a}
+body{background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;min-height:100vh;display:flex;flex-direction:column}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--line)}
+.brand{font-family:'Instrument Serif',Georgia,serif;font-size:20px;letter-spacing:-.01em}
+.ctx{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--dim)}
+.steps{display:flex;gap:6px;align-items:center}
+.pip{width:26px;height:3px;border-radius:2px;background:var(--line);transition:background .35s}
+.pip.done{background:var(--ink)}.pip.now{background:var(--accent)}
+
+/* layout */
+.shell{flex:1;display:grid;grid-template-columns:1fr 372px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}}
+.stage{display:flex;align-items:center;justify-content:center;padding:40px 56px}
+.card{width:100%;max-width:560px}
+
+/* question */
+.badge{display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.11em;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:5px 11px;margin-bottom:22px}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--accent);font-style:normal}
+h2{font-family:'Instrument Serif',Georgia,serif;font-size:38px;line-height:1.12;letter-spacing:-.015em;margin-bottom:12px}
+.lead{font-size:15px;color:var(--dim);line-height:1.6;margin-bottom:30px;max-width:460px}
+.entry{position:relative;margin-bottom:14px}
+.cur{position:absolute;left:0;top:50%;transform:translateY(-50%);font-family:'JetBrains Mono',monospace;font-size:36px;color:var(--dim);pointer-events:none}
+input.big{width:100%;border:none;border-bottom:2px solid var(--ink);background:transparent;padding:8px 0 8px 30px;font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:500;color:var(--ink);letter-spacing:-.02em}
+input.big:focus{outline:none;border-bottom-color:var(--accent)}
+input.big::placeholder{color:#d5d1c9}
+.help{font-size:13px;color:var(--dim);min-height:20px;margin-bottom:26px}
+.help b{color:var(--ink);font-weight:600}
+.nav{display:flex;gap:10px;align-items:center}
+.btn{padding:11px 22px;border-radius:8px;font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+.btn:hover{border-color:#c9c4bb}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#000}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.kbd{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);margin-left:6px}
+
+/* running panel */
+.panel{border-left:1px solid var(--line);padding:28px 26px;background:#fff}
+.ptitle{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.13em;color:var(--dim);margin-bottom:18px}
+.grp{margin-bottom:22px}
+.glabel{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--dim);text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.gnum{width:17px;height:17px;border-radius:50%;background:var(--line);color:var(--dim);display:grid;place-items:center;font-size:9.5px;font-weight:700;transition:.3s}
+.gnum.on{background:var(--ink);color:#fff}
+.row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px;color:var(--dim)}
+.row .v{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;color:var(--ink)}
+.row.pend .v{color:#d5d1c9}
+.row.sum{border-top:1px solid var(--line);margin-top:5px;padding-top:8px;font-weight:600;color:var(--ink)}
+.check{margin-top:8px;font-size:11.5px;padding:7px 10px;border-radius:6px;display:none}
+.check.show{display:block}
+.check.ok{background:#e9f6ef;color:var(--good)}
+.check.no{background:#fceeed;color:var(--bad)}
+
+/* result */
+.result{display:none}
+.result.show{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.verdict-mark{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;margin-bottom:20px}
+.verdict-mark.bad{background:#fceeed;color:var(--bad);border:2px solid var(--bad)}
+.verdict-mark.good{background:#e9f6ef;color:var(--good);border:2px solid var(--good)}
+.verdict-mark.amber{background:#fdf4e3;color:var(--amber);border:2px solid var(--amber)}
+.rsub{font-size:15px;color:var(--dim);line-height:1.6;margin-bottom:24px;max-width:480px}
+.causes{border-top:1px solid var(--line);padding-top:18px;margin-bottom:22px}
+.causes h4{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.13em;color:var(--dim);margin-bottom:12px}
+.cz{display:flex;gap:11px;padding:9px 0;font-size:14px;line-height:1.5;border-bottom:1px solid #f0eeea;cursor:pointer;transition:.15s}
+.cz:hover{padding-left:5px}
+.cz:last-child{border-bottom:none}
+.cz .n{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);padding-top:2px}
+.cz .arrow{margin-left:auto;color:var(--dim);opacity:0;transition:.15s}
+.cz:hover .arrow{opacity:1}
+.deadline{background:#fdf4e3;border:1px solid #f0dcb4;color:var(--amber);border-radius:8px;padding:12px 14px;font-size:13px;margin-bottom:22px;display:flex;gap:10px;align-items:center}
+.deadline b{font-weight:700}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:9px;font-size:13.5px;transition:.35s cubic-bezier(.2,.8,.2,1);z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.hide{display:none!important}
+</style></head><body>
+
+<div class="top">
+  <div class="brand">SmartRecon</div>
+  <div class="steps" id="pips"></div>
+  <div class="ctx" id="ctx">CHASE ****7098 · STMT 31 AUG 2026</div>
+</div>
+
+<div class="shell">
+  <div class="stage">
+    <div class="card">
+
+      <!-- question view -->
+      <div id="qview">
+        <div class="badge"><i></i><span id="qsrc">FROM YOUR ACCOUNTING</span></div>
+        <h2 id="qtitle">What do your open files total?</h2>
+        <p class="lead" id="qlead">Add up the balance of every open guaranty file. This is your escrow trial balance.</p>
+        <div class="entry">
+          <span class="cur">$</span>
+          <input class="big" id="inp" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off">
+        </div>
+        <div class="help" id="qhelp"></div>
+        <div class="nav">
+          <button class="btn" id="back">Back</button>
+          <button class="btn pri" id="next">Continue<span class="kbd">↵</span></button>
+        </div>
+      </div>
+
+      <!-- result view -->
+      <div id="rview" class="result">
+        <div class="verdict-mark bad" id="rmark">!</div>
+        <h2 id="rtitle">Short by $500.00</h2>
+        <p class="rsub" id="rsub"></p>
+        <div class="causes" id="rcauses">
+          <h4 id="rcauseh">MOST LIKELY CAUSES — TAP TO INVESTIGATE</h4>
+          <div id="rlist"></div>
+        </div>
+        <div class="deadline" id="rdead">⏱ <span>Reimburse by <b>15 October 2026</b> — 45 days from the statement date.</span></div>
+        <div class="nav">
+          <button class="btn pri" id="exp">Export affidavit</button>
+          <button class="btn" id="again">Start over</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- running tally -->
+  <aside class="panel">
+    <div class="ptitle">RUNNING RECONCILIATION</div>
+
+    <div class="grp">
+      <div class="glabel"><span class="gnum" id="g1">1</span> Trial balance</div>
+      <div class="row pend" id="r-trial"><span>Open guaranty files</span><span class="v">—</span></div>
+    </div>
+
+    <div class="grp">
+      <div class="glabel"><span class="gnum" id="g2">2</span> Book balance</div>
+      <div class="row pend" id="r-book"><span>Receipts less disbursements</span><span class="v">—</span></div>
+      <div class="check" id="chk12"></div>
+    </div>
+
+    <div class="grp">
+      <div class="glabel"><span class="gnum" id="g3">3</span> Reconciled bank</div>
+      <div class="row pend" id="r-stmt"><span>Statement balance</span><span class="v">—</span></div>
+      <div class="row pend" id="r-tran"><span>+ Deposits in transit</span><span class="v">—</span></div>
+      <div class="row pend" id="r-outs"><span>− Outstanding cheques</span><span class="v">—</span></div>
+      <div class="row sum" id="r-rec"><span>Reconciled bank</span><span class="v">—</span></div>
+      <div class="check" id="chk13"></div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STEPS = [
+  {key:'trial', src:'FROM YOUR ACCOUNTING · 1 OF 3',
+   title:'What do your open files total?',
+   lead:'Add up the balance of every open guaranty file. No dummy files, no bank charges, no operating funds — only client money.',
+   help:'This is your <b>escrow trial balance</b>.'},
+  {key:'book', src:'FROM YOUR ACCOUNTING · 2 OF 3',
+   title:'What do your journals say?',
+   lead:'Last period&rsquo;s closing balance, plus receipts, minus disbursements. Work it out independently — do not copy the figure above.',
+   help:'This is your <b>book balance</b>. It should match the trial balance.'},
+  {key:'stmt', src:'FROM THE BANK · 3 OF 3',
+   title:'What does the statement say?',
+   lead:'The closing balance printed on the bank statement, before any adjustments.',
+   help:'Take this straight from the statement.'},
+  {key:'tran', src:'FROM THE BANK · 3 OF 3',
+   title:'Anything deposited but not yet posted?',
+   lead:'Money you have paid in that the bank has not shown yet. Each one should appear on next month&rsquo;s statement.',
+   help:'Deposits in transit. Enter <b>0</b> if none.'},
+  {key:'outs', src:'FROM THE BANK · 3 OF 3',
+   title:'Any cheques not yet cashed?',
+   lead:'Cheques you have written that have not cleared. The money is committed even though it has not left.',
+   help:'Outstanding cheques. Enter <b>0</b> if none.'},
+];
+
+const v = {trial:'',book:'',stmt:'',tran:'',outs:''};
+let step = 0;
+
+const $ = (id)=>document.getElementById(id);
+const cents = (x)=>Math.round((parseFloat(String(x).replace(/,/g,''))||0)*100);
+const usd = (c)=>(c/100).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const has = (k)=>v[k] !== '';
+
+function pips(){
+  $('pips').innerHTML = STEPS.map((_,i)=>
+    `<span class="pip ${i<step?'done':i===step?'now':''}"></span>`).join('')
+    + `<span class="pip ${step>=STEPS.length?'now':''}"></span>`;
+}
+
+function tally(){
+  const set=(id,k,pre='')=>{
+    const el=$(id);
+    el.classList.toggle('pend',!has(k));
+    el.querySelector('.v').textContent = has(k) ? pre+usd(cents(v[k])) : '—';
+  };
+  set('r-trial','trial'); set('r-book','book');
+  set('r-stmt','stmt'); set('r-tran','tran'); set('r-outs','outs');
+
+  $('g1').classList.toggle('on',has('trial'));
+  $('g2').classList.toggle('on',has('book'));
+  $('g3').classList.toggle('on',has('stmt')&&has('tran')&&has('outs'));
+
+  const recReady = has('stmt')&&has('tran')&&has('outs');
+  const rec = cents(v.stmt)+cents(v.tran)-cents(v.outs);
+  $('r-rec').querySelector('.v').textContent = recReady ? usd(rec) : '—';
+  $('r-rec').classList.toggle('pend',!recReady);
+
+  // 1 vs 2 live check
+  const c12=$('chk12');
+  if(has('trial')&&has('book')){
+    const d=cents(v.trial)-cents(v.book);
+    c12.className='check show '+(d===0?'ok':'no');
+    c12.textContent = d===0 ? '✓ 1 and 2 agree' : '✗ 1 and 2 differ by '+usd(Math.abs(d))+' — internal fault';
+  } else c12.className='check';
+
+  // 1 vs 3 live check
+  const c13=$('chk13');
+  if(has('trial')&&recReady){
+    const d=cents(v.trial)-rec;
+    c13.className='check show '+(d===0?'ok':'no');
+    c13.textContent = d===0 ? '✓ agrees with your books' : (d>0?'✗ bank short by ':'✗ bank over by ')+usd(Math.abs(d));
+  } else c13.className='check';
+}
+
+function render(){
+  pips(); tally();
+  if(step>=STEPS.length){ showResult(); return; }
+  $('qview').classList.remove('hide'); $('rview').classList.remove('show');
+  const s=STEPS[step];
+  $('qsrc').textContent=s.src; $('qtitle').textContent=s.title;
+  $('qlead').innerHTML=s.lead; $('qhelp').innerHTML=s.help;
+  $('inp').value=v[s.key]; $('back').disabled=step===0;
+  $('inp').focus();
+}
+
+function showResult(){
+  $('qview').classList.add('hide');
+  const trial=cents(v.trial), book=cents(v.book);
+  const rec=cents(v.stmt)+cents(v.tran)-cents(v.outs);
+  const d12=trial-book, d13=trial-rec;
+  let mark,tone,title,sub,causes,dead=false;
+
+  if(d12!==0){
+    mark='⚠'; tone='amber';
+    title='Your own records disagree by '+usd(Math.abs(d12));
+    sub='The trial balance and the book balance both come from your accounting and should already match. Resolve this before looking at the bank — until they agree, the bank comparison tells you nothing.';
+    causes=['A receipt or disbursement was journalled but never posted to a file.',
+            'An entry was posted to the wrong file number.',
+            'A file balance was edited without a matching journal entry.'];
+  } else if(d13>0){
+    mark='!'; tone='bad'; dead=true;
+    title='Short by '+usd(d13);
+    sub='Your two internal records agree. The bank reconciles to '+usd(d13)+' less than your books account for, which means client money is missing from the account.';
+    causes=['Bank charges — wire fees, printed cheques, service charges — never recorded in the books.',
+            'Funds disbursed from this account but deposited into a different one.'];
+  } else if(d13<0){
+    mark='⚠'; tone='amber';
+    title='Holding '+usd(-d13)+' too much';
+    sub='The bank reconciles to more than your books account for. There is money in this escrow account that is not attributable to any client file.';
+    causes=['Operating funds are being held in the escrow account.',
+            'A deposit was paid in here that belonged in a different account.'];
+  } else {
+    mark='✓'; tone='good';
+    title='In balance';
+    sub='All three balances agree at '+usd(trial)+'. The account reconciles.';
+    causes=[];
+  }
+
+  $('rmark').className='verdict-mark '+tone; $('rmark').textContent=mark;
+  $('rtitle').textContent=title; $('rsub').textContent=sub;
+  $('rcauses').style.display = causes.length ? 'block':'none';
+  $('rdead').style.display = dead ? 'flex':'none';
+  $('rlist').innerHTML = causes.map((c,i)=>
+    `<div class="cz" onclick="investigate(${i})"><span class="n">0${i+1}</span><span>${c}</span><span class="arrow">→</span></div>`).join('');
+  $('rview').classList.add('show');
+}
+
+function investigate(i){ toast('Would open the matching transactions for cause 0'+(i+1)+'.'); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600); }
+
+$('next').onclick=()=>{ const s=STEPS[step];
+  v[s.key] = $('inp').value.trim()===''? '0' : $('inp').value.trim();
+  step++; render(); };
+$('back').onclick=()=>{ if(step>0){step--;render();} };
+$('inp').oninput=(e)=>{ if(step<STEPS.length){ v[STEPS[step].key]=e.target.value; tally(); } };
+$('inp').onkeydown=(e)=>{ if(e.key==='Enter') $('next').click(); };
+$('again').onclick=()=>{ Object.keys(v).forEach(k=>v[k]=''); step=0; render(); };
+$('exp').onclick=()=>toast('Would generate the signed affidavit PDF for filing.');
+
+render();
+</script>
+</body></html>

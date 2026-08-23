@@ -1,0 +1,38 @@
+# ---- Dependencies ----
+node_modules/
+
+# ---- Environment / secrets ----
+# Never commit real secrets. .env.example is the template and IS tracked.
+.env
+.env.*
+!.env.example
+
+# ---- Local database ----
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# ---- Build output ----
+dist/
+build/
+.vite/
+
+# ---- Logs ----
+*.log
+npm-debug.log*
+yarn-error.log*
+logs/
+
+# ---- Test output ----
+coverage/
+
+# ---- Editors ----
+.vscode/
+.idea/
+*.swp
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+desktop.ini
