@@ -8,6 +8,8 @@ import Worksheet from '../components/Worksheet.jsx';
 import ComparisonGrid from '../components/ComparisonGrid.jsx';
 import FindingPanel from '../components/FindingPanel.jsx';
 import GuarantyFiles from '../components/GuarantyFiles.jsx';
+import WorkQueue from '../components/WorkQueue.jsx';
+import FirstRun from '../components/FirstRun.jsx';
 import {
   addFile,
   createAccount,
@@ -79,7 +81,10 @@ export default function ReconciliationPage() {
   const [adding, setAdding] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const [loaded, setLoaded] = useState(false);
   const [ledger, setLedger] = useState(null);
+  // The app opens on the overview rather than on whichever account happens to be first.
+  const [view, setView] = useState('overview');
 
   const account = accounts.find((a) => a.id === selectedId) ?? null;
 
@@ -101,8 +106,11 @@ export default function ReconciliationPage() {
         setAccounts(rows);
         const target = rows.find((a) => a.id === openId) ?? rows[0];
         if (target) open(target);
+        if (openId) setView('account');
       } catch (err) {
         setError(err.message);
+      } finally {
+        setLoaded(true);
       }
     },
     [open]
@@ -152,6 +160,7 @@ export default function ReconciliationPage() {
     const next = accounts.find((a) => a.id === id);
     if (!next) return;
     open(next);
+    setView('account');
     setError(null);
     setNotice(null);
   }
@@ -270,32 +279,54 @@ export default function ReconciliationPage() {
     <>
       <header className="top">
         <div className="brand">
-          SmartRecon <span>· {mode === 'review' ? 'review' : 'entering figures'}</span>
+          SmartRecon{' '}
+          <span>
+            ·{' '}
+            {view === 'overview'
+              ? 'overview'
+              : mode === 'review'
+                ? 'review'
+                : 'entering figures'}
+          </span>
         </div>
         <div className="pips">
-          {STEPS.map((s, i) => (
-            <span key={s.key} className={`pip ${i < pips ? 'done' : i === pips ? 'now' : ''}`} />
-          ))}
-          <span className={`pip ${mode === 'review' ? 'now' : ''}`} />
+          {view === 'account' &&
+            STEPS.map((s, i) => (
+              <span key={s.key} className={`pip ${i < pips ? 'done' : i === pips ? 'now' : ''}`} />
+            ))}
+          {view === 'account' && <span className={`pip ${mode === 'review' ? 'now' : ''}`} />}
         </div>
         <div className="org">ACME TITLE COMPANY</div>
       </header>
 
-      <div className="shell">
-        <AccountSidebar
-          accounts={accounts}
-          selectedId={selectedId}
-          onSelect={selectAccount}
-          onAdd={() => setAdding(true)}
-        />
+      <div className={`shell ${accounts.length === 0 ? 'solo' : ''}`}>
+        {accounts.length > 0 && (
+          <AccountSidebar
+            accounts={accounts}
+            selectedId={selectedId}
+            view={view}
+            onOverview={() => {
+              setView('overview');
+              setNotice(null);
+            }}
+            onSelect={selectAccount}
+            onAdd={() => setAdding(true)}
+          />
+        )}
 
         <main className="main">
           {error && <div className="banner err">{error}</div>}
           {notice && <div className="banner ok">{notice}</div>}
 
-          {!account && !error && <div className="empty">Loading accounts…</div>}
+          {loaded && accounts.length === 0 && <FirstRun onAdd={() => setAdding(true)} />}
 
-          {account && mode === 'guided' && (
+          {!loaded && !error && <div className="empty">Loading accounts…</div>}
+
+          {loaded && accounts.length > 0 && view === 'overview' && (
+            <WorkQueue accounts={accounts} onOpen={selectAccount} />
+          )}
+
+          {view === 'account' && account && mode === 'guided' && (
             <div className="guided">
               <GuidedEntry
                 step={step}
@@ -312,7 +343,7 @@ export default function ReconciliationPage() {
             </div>
           )}
 
-          {account && mode === 'review' && (
+          {view === 'account' && account && mode === 'review' && (
             <div className="review">
               <div className="rh">
                 <div>

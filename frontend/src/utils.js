@@ -144,3 +144,70 @@ export const STEPS = [
     help: 'Outstanding cheques.',
   },
 ];
+
+/**
+ * Sort accounts into what needs doing, in the order it needs doing.
+ *
+ * Urgency, not the alphabet. A shortage carries a statutory clock — it must be repaid within
+ * 45 days of the statement date — so anything with a running deadline is separated out and
+ * ordered by how little time is left. Everything else that is wrong follows, most serious
+ * first, and accounts nobody has touched this period come after that.
+ *
+ * A negative client file ranks above a difference between totals: it means one client's money
+ * paid another's disbursement, and unlike a variance it is invisible in the figures.
+ */
+
+const SEVERITY = { NON_COMPLIANT: 0, INTERNAL_DISCREPANCY: 1, BANK_VARIANCE: 2 };
+
+export function triageAccounts(accounts, deadlineFor) {
+  const dueSoon = [];
+  const attention = [];
+  const notStarted = [];
+  const complete = [];
+
+  for (const account of accounts) {
+    const latest = account.latest;
+
+    if (!latest) {
+      notStarted.push({ account });
+      continue;
+    }
+    if (latest.status === 'BALANCED') {
+      complete.push({ account, latest });
+      continue;
+    }
+
+    const deadline = latest.diagnosis?.isShortage ? deadlineFor(latest.runDate) : null;
+    const entry = { account, latest, deadline, summary: describe(latest) };
+
+    if (deadline) dueSoon.push(entry);
+    else attention.push(entry);
+  }
+
+  dueSoon.sort((a, b) => a.deadline.days - b.deadline.days);
+  attention.sort((a, b) => (SEVERITY[a.latest.status] ?? 9) - (SEVERITY[b.latest.status] ?? 9));
+
+  return { dueSoon, attention, notStarted, complete };
+}
+
+/** One line saying what is wrong with an account. */
+function describe(latest) {
+  const { status, comparisons, ledger } = latest;
+
+  if (status === 'NON_COMPLIANT') {
+    const files = ledger?.negativeFiles ?? [];
+    const names = files.map((f) => f.fileNumber).filter(Boolean);
+    return names.length
+      ? `Negative client file — ${names.join(', ')}`
+      : 'A client file holds a negative balance';
+  }
+
+  if (status === 'INTERNAL_DISCREPANCY') {
+    return `Your own records differ by ${formatUSD(Math.abs(comparisons.trialVsBook.difference))}`;
+  }
+
+  const gap = comparisons.trialVsBank.difference;
+  return gap > 0
+    ? `Short ${formatUSD(gap)}`
+    : `Holding ${formatUSD(-gap)} more than the books account for`;
+}

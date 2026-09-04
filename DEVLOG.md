@@ -7,6 +7,9 @@ Newest entry at the top.
 
 ## Current status
 
+**Opens on a work queue, not on an arbitrary account.** The 45-day clock is finally visible
+without clicking into anything.
+
 **The trial balance is computed, not typed.** Client files live in the database; their sum
 *is* the escrow trial balance, and a negative file balance is caught even when every total
 agrees.
@@ -53,6 +56,61 @@ agrees.
 
 **[Open] Demo date unknown**
 - Affects how much gets built versus how much gets polished. Tracked as Q17.
+
+---
+
+## 2026-08-24
+
+### Achieved — overview and first run
+
+Feedback was that the app had no landing page. It opened on whichever account happened to be
+first, which answers a question nobody asked. The question someone opens this with is *what
+do I have to deal with today*.
+
+- `components/WorkQueue.jsx` — accounts grouped by urgency: **Due soonest**, **Needs
+  attention**, **Not yet reconciled**, **Complete**. Every row is clickable.
+- `utils.js` → `triageAccounts()` — the grouping and ordering.
+- `components/FirstRun.jsx` — what a customer with no accounts sees.
+- `components/AddAccountDialog.jsx` — rewritten in plain language after a user could not tell
+  what it was asking for.
+- Sidebar gained an **Overview** entry; the app now opens there.
+
+**Why this screen exists.** The 45-day reimbursement deadline is the most time-critical thing
+in the product, and until now it was only visible by clicking into an account that happened
+to have a shortage. With twenty accounts nothing would tell you one was eight days from a
+compliance failure. The overview leads with it: *nearest deadline 10d*.
+
+**Deliberately not a dashboard of charts.** Every row is something to act on and leads
+somewhere. A graph of accounts by bank would look impressive in a demo and tell nobody to do
+anything. The test applied to each element was: does this tell someone to do something?
+
+Ordering follows the domain rather than the alphabet. Anything with a statutory clock is
+separated out and sorted by time remaining; everything else that is wrong follows, most
+serious first, with a negative client file ranked above any difference between totals.
+
+### Bugs
+
+**[Resolved] The Add-account dialog did not say what it was asking for**
+- *What happened:* a user could not tell what the fields meant.
+- *Cause:* "Last four digits" never said *of what*. The preview read `Will appear as —`,
+  which looks like an error rather than an empty state. "Trust account" is jargon. The
+  security note read as a rule with no reason: *"Never enter the full account number."*
+- *Fix:* every label states what it wants — "Last 4 digits of the account number". The
+  preview shows a greyed example and firms up once typed. The security note now explains
+  rather than scolds: four digits are enough to tell accounts apart and useless to anyone
+  else, so the full number is never asked for. Escape closes the dialog.
+- *Lesson:* the person who writes a label cannot see that it is unclear, because they already
+  know what it means.
+
+### Decisions
+
+- **The app opens on the overview, not on an account.** Landing inside one account presumes
+  the user already knows which one matters.
+- **A work queue, not a dashboard.** No charts, no totals under management, no welcome
+  banner. Only things to act on.
+- **First run is a separate screen.** A new customer with no accounts has nothing to list and
+  nothing to compare; the screen's only job is to explain what the app wants and give one way
+  to start.
 
 ---
 

@@ -8,9 +8,17 @@ import { summarise } from '../utils.js';
  * a statement date, so an account that is settled for one period is open again for the
  * next — and an examiner can ask for any period at any time.
  */
-export default function AccountSidebar({ accounts, selectedId, onSelect, onAdd }) {
+export default function AccountSidebar({ accounts, selectedId, view, onOverview, onSelect, onAdd }) {
   return (
     <aside className="side">
+      <button
+        type="button"
+        className={`overview-link ${view === 'overview' ? 'on' : ''}`}
+        onClick={onOverview}
+      >
+        Overview
+      </button>
+
       <div className="side-t">ESCROW ACCOUNTS</div>
 
       <div className="acct-list">
@@ -20,7 +28,7 @@ export default function AccountSidebar({ accounts, selectedId, onSelect, onAdd }
             <button
               key={account.id}
               type="button"
-              className={`acct ${account.id === selectedId ? 'on' : ''}`}
+              className={`acct ${view === 'account' && account.id === selectedId ? 'on' : ''}`}
               onClick={() => onSelect(account.id)}
             >
               <span className="acct-h">
